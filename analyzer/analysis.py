@@ -136,6 +136,74 @@ def grounded_cves(records):
     return grounded
 
 
+def retrieve_cve_records(client, service, n_results=8):
+    """Truy hồi nhiều bản ghi CVE từ RAG cho một dịch vụ (phục vụ đối chiếu version)."""
+    query = f'{service.product} {service.service_name} {service.service_version or ""}'.strip()
+    records = []
+    try:
+        result = client.get_collection('collection_cve').query(
+            query_texts=[query], n_results=n_results)
+        documents = (result.get('documents') or [[]])[0]
+        metadata = (result.get('metadatas') or [[]])[0]
+        for index, document in enumerate(documents):
+            if isinstance(document, str):
+                records.append((document, metadata[index] if index < len(metadata) else {},
+                                'collection_cve'))
+    except Exception:
+        pass
+    return records
+
+
+def match_cves_for_scan(scan):
+    """Đối chiếu CVE cho các Service của scan bằng RAG — KHÔNG dùng LLM.
+
+    Chỉ giữ CVE vừa khớp theo product/version/CPE/khoảng (matching_cves) VỪA thực
+    sự có trong tài liệu RAG (grounded_cves) -> chống bịa theo thiết kế. Tạo một
+    SecurityFinding (confidence = suy từ phiên bản) cho mỗi dịch vụ có CVE khớp.
+    Trả về thống kê để báo cáo/đo đạc.
+    """
+    try:
+        client = get_chroma_client()
+    except Exception:
+        return {'services': 0, 'with_cve': 0, 'cve_findings': 0, 'total_cve': 0,
+                'error': 'RAG (ChromaDB) không sẵn sàng.'}
+
+    services = list(Service.objects.filter(asset__scan=scan).select_related('asset'))
+    with_cve, made, total_cve = 0, 0, 0
+    for service in services:
+        if not (service.product or service.service_version):
+            continue
+        records = retrieve_cve_records(client, service)
+        grounded = grounded_cves(records)
+        matched = matching_cves(service, records)
+        cves = sorted(cve for cve in matched if cve in grounded)  # chống bịa
+        if not cves:
+            continue
+        with_cve += 1
+        total_cve += len(cves)
+        observation = (f'IP={service.asset.ip_address}; port={service.port}/{service.protocol}; '
+                       f'product={service.product}; version={service.service_version or ""}')
+        title = (f'CVE có thể ảnh hưởng {service.product} '
+                 f'{service.service_version or ""}').strip()[:255]
+        SecurityFinding.objects.update_or_create(
+            scan=scan, asset=service.asset, service=service, title=title,
+            defaults={
+                'category': 'cve-rag',
+                'severity': SecurityFinding.Severity.MEDIUM,
+                'confidence': SecurityFinding.Confidence.VERSION_INFERRED,
+                'evidence': observation,
+                'related_cve': cves[:10],
+                'description': ('Đối chiếu phiên bản dịch vụ với CSDL CVE qua RAG. '
+                                'CVE khớp (sản phẩm/phiên bản/khoảng): ' + ', '.join(cves[:10]) +
+                                '. Kết luận suy từ phiên bản, CHƯA xác minh khai thác.'),
+                'recommendation': ('Cập nhật/vá dịch vụ lên phiên bản đã khắc phục; '
+                                   'theo dõi thông báo bảo mật của nhà cung cấp.'),
+            })
+        made += 1
+    return {'services': len(services), 'with_cve': with_cve,
+            'cve_findings': made, 'total_cve': total_cve}
+
+
 def validate_review(raw):
     if not isinstance(raw, dict) or set(raw) != REVIEW_FIELDS:
         raise ValueError('JSON đánh giá thiếu trường hoặc có trường không được hỗ trợ.')

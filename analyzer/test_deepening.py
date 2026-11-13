@@ -128,6 +128,115 @@ class ActiveScanTests(SimpleTestCase):
         self.assertNotIn("ACTIVE-XSS-REFLECTED", cves)
 
 
+class FakeClient:
+    """KaliClient giả: ghi lại lệnh cuối, trả stdout định sẵn (không gọi mạng)."""
+    def __init__(self, stdout="", success=True):
+        self.stdout, self.success, self.last_cmd = stdout, success, None
+
+    def run(self, command, timeout=None):
+        self.last_cmd = command
+        return {"stdout": self.stdout, "success": self.success, "command": command}
+
+
+def _reg_with(module_register, client):
+    from analyzer.kali.registry import ToolRegistry
+    reg = ToolRegistry(client)
+    module_register(reg, client)
+    return reg
+
+
+class AttackSurfaceTests(SimpleTestCase):
+    def test_extract_urls_same_host_and_dedup(self):
+        from analyzer.kali.base import extract_urls
+        out = extract_urls(
+            "http://127.0.0.1:3000/a?x=1\nhttp://127.0.0.1:3000/a?x=1\n"
+            "http://evil.com/b?y=2\nhttp://127.0.0.1:3000/c",
+            host="127.0.0.1")
+        self.assertEqual(out, ["http://127.0.0.1:3000/a?x=1", "http://127.0.0.1:3000/c"])
+
+    def test_select_param_urls_filters_and_orders(self):
+        from analyzer.kali.orchestrator import select_param_urls
+        urls = ["http://127.0.0.1/p?a=1", "http://127.0.0.1/noparam",
+                "http://other/x?b=2", "http://127.0.0.1/p?a=1"]
+        out = select_param_urls(urls, "127.0.0.1",
+                                base_url="http://127.0.0.1/search?q=t")
+        self.assertEqual(out, ["http://127.0.0.1/search?q=t", "http://127.0.0.1/p?a=1"])
+
+    def test_select_param_urls_limit(self):
+        from analyzer.kali.orchestrator import select_param_urls
+        urls = [f"http://127.0.0.1/p?a={i}" for i in range(40)]
+        self.assertEqual(len(select_param_urls(urls, "127.0.0.1", limit=25)), 25)
+
+
+class SqlmapCommandTests(SimpleTestCase):
+    def _run(self, stdout="", **kw):
+        from analyzer.kali.exploitation_frameworks.sqlmap import register
+        client = FakeClient(stdout=stdout)
+        reg = _reg_with(register, client)
+        res = reg.call("sqlmap", **kw)
+        return client.last_cmd, res
+
+    def test_single_url_with_param_direct(self):
+        cmd, _ = self._run(url="http://127.0.0.1:3000/s?q=1")
+        self.assertIn("-u ", cmd)
+        self.assertIn("--level 3", cmd)
+        self.assertNotIn("--crawl", cmd)
+
+    def test_single_url_no_param_uses_forms_crawl(self):
+        cmd, _ = self._run(url="http://127.0.0.1:3000/")
+        self.assertIn("--forms", cmd)
+        self.assertIn("--crawl=2", cmd)
+
+    def test_batch_list_uses_m_file_and_cookie(self):
+        cmd, _ = self._run(url="http://127.0.0.1/base",
+                           urls=["http://127.0.0.1/a?x=1", "http://127.0.0.1/b?y=2"],
+                           cookie="PHPSESSID=abc; security=low")
+        self.assertIn("-m /tmp/wst_sqlmap_targets.txt", cmd)
+        self.assertIn("--cookie=", cmd)
+
+    def test_public_host_blocked(self):
+        _, res = self._run(url="http://8.8.8.8/s?q=1")
+        self.assertEqual(res["findings"][0]["title"], "Ngoài phạm vi lab")
+
+    def test_parses_confirmed_sqli_as_high(self):
+        stdout = ("Parameter: q (GET)\n    Type: boolean-based blind\n"
+                  "sqlmap identified the following injection point\nback-end DBMS: MySQL")
+        _, res = self._run(stdout=stdout, url="http://127.0.0.1/s?q=1")
+        self.assertEqual(res["findings"][0]["severity"], "High")
+
+
+class DalfoxCommandTests(SimpleTestCase):
+    def _run(self, stdout="", **kw):
+        from analyzer.kali.vuln_scanners.dalfox import register
+        client = FakeClient(stdout=stdout)
+        reg = _reg_with(register, client)
+        return client, reg.call("dalfox", **kw)
+
+    def test_single_url_mode(self):
+        client, _ = self._run(url="http://127.0.0.1/s?q=1")
+        self.assertIn("dalfox url ", client.last_cmd)
+
+    def test_batch_file_mode(self):
+        client, _ = self._run(url="http://127.0.0.1/b",
+                              urls=["http://127.0.0.1/a?x=1", "http://127.0.0.1/b?y=2"])
+        self.assertIn("dalfox file /tmp/wst_dalfox_targets.txt", client.last_cmd)
+
+    def test_poc_parsed_as_high(self):
+        _, res = self._run(stdout="[POC][G][BUILT-IN/dalfox] http://127.0.0.1/s?q=<script>",
+                           url="http://127.0.0.1/s?q=1")
+        self.assertEqual(res["findings"][0]["severity"], "High")
+
+
+class CrawlerUrlTests(SimpleTestCase):
+    def test_katana_returns_urls(self):
+        from analyzer.kali.web_crawling_content.katana import register
+        client = FakeClient(stdout="http://127.0.0.1:3000/a?id=1\nhttp://127.0.0.1:3000/b")
+        reg = _reg_with(register, client)
+        res = reg.call("katana", url="http://127.0.0.1:3000/")
+        self.assertIn("http://127.0.0.1:3000/a?id=1", res["urls"])
+        self.assertIn("-jc", client.last_cmd)
+
+
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
         item = {"cve": {"id": "CVE-2024-6387",

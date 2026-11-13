@@ -9,6 +9,7 @@ Hai chế độ:
 Mọi tool đều đã guard() chỉ chạy host lab. Orchestrator kiểm guard một lần ở đầu.
 """
 import json
+from urllib.parse import urlparse
 
 from analyzer.kali import build_registry
 from analyzer.kali.base import guard, target_host
@@ -54,6 +55,18 @@ def _summary(findings, n_tools):
     return counts
 
 
+def _dedup(findings):
+    """Bỏ finding trùng (cùng tool/severity/title/description) nhưng giữ thứ tự."""
+    seen, out = set(), []
+    for f in findings:
+        key = (f.get("tool"), f.get("severity"), f.get("title"), f.get("description"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(f)
+    return out
+
+
 def _auto_kwargs(params, host, url, cookie):
     """Điền tham số tự động cho một tool từ ngữ cảnh."""
     kw = {}
@@ -70,28 +83,32 @@ def _auto_kwargs(params, host, url, cookie):
 # ----------------------------------------------------------------------------
 # PIPELINE CỐ ĐỊNH
 # ----------------------------------------------------------------------------
-def plan_pipeline(services, url, has_param, https, force_web=False):
-    """Trả danh sách bước (tool, kwargs) theo dịch vụ phát hiện — test được riêng.
+# Tool crawl/mining param — chạy để khám phá bề mặt tấn công.
+DISCOVERY_TOOLS = ["katana", "hakrawler", "arjun"]
+MAX_PARAM_URLS = 25  # giới hạn số URL feed sang sqlmap/dalfox cho đỡ lâu.
 
-    force_web=True khi người dùng đã nhập URL cụ thể: chạy tool web dù nmap không
-    bắt được cổng (vd cổng 3000/8080 ngoài top-ports)."""
-    steps = []
-    web = force_web or _is_web(services)
-    if web:
-        steps.append(("whatweb", {"url": url}))
-        steps.append(("dirsearch", {"url": url}))
-        steps.append(("nuclei", {"url": url}))
-        steps.append(("nikto", {"url": url}))
-    if https:
-        steps.append(("sslscan", {"target": None}))   # host điền sau
-    if web and has_param:
-        steps.append(("sqlmap", {"url": url}))         # cookie điền sau
-        steps.append(("dalfox", {"url": url}))
-    return steps
+
+def select_param_urls(urls, host, base_url=None, limit=MAX_PARAM_URLS):
+    """Lọc danh sách URL -> chỉ URL CÙNG HOST và CÓ THAM SỐ (để test SQLi/XSS).
+
+    base_url (nếu có tham số) luôn đứng đầu. Thuần, không I/O -> test được riêng.
+    """
+    out = []
+    if base_url and "?" in base_url:
+        out.append(base_url)
+    for u in urls or []:
+        if "?" not in u or u in out:
+            continue
+        if host and (urlparse(u).hostname or "") != host:
+            continue
+        out.append(u)
+    return out[:limit]
 
 
 def run_pipeline(target, url=None, cookie="", client=None, on_step=None):
-    """Chạy pipeline cố định. on_step(step_dict) được gọi sau mỗi tool (cho UI)."""
+    """Pipeline: recon -> khám phá bề mặt tấn công -> quét lỗ hổng -> khai thác.
+
+    on_step(step_dict) được gọi sau mỗi tool (cho UI stream)."""
     host = target_host(target)
     if not guard(host):
         return {"ok": False, "lab": False, "target": host, "steps": [],
@@ -117,24 +134,42 @@ def run_pipeline(target, url=None, cookie="", client=None, on_step=None):
     # 1) Recon
     nmap_res = _run("nmap", target=host)
     services = nmap_res.get("services", []) or []
-    web_forced = bool(url)  # người dùng nhập URL cụ thể -> chắc chắn có web
+    web = bool(url) or _is_web(services)
     https = _is_https(services) or (url or "").lower().startswith("https")
-    target_url = url or _default_url(host, https)
-    has_param = "?" in (target_url or "")
+    base_url = url or _default_url(host, https)
 
-    # 2..N) Theo kế hoạch
-    for tool, kw in plan_pipeline(services, target_url, has_param, https, web_forced):
-        if "target" in kw and kw["target"] is None:
-            kw["target"] = host
-        if tool == "sqlmap":
-            kw["cookie"] = cookie or ""
-        _run(tool, **kw)
+    param_urls = []
+    if web:
+        # 2) Nhận diện công nghệ
+        _run("whatweb", url=base_url)
 
+        # 3) Khám phá bề mặt tấn công: crawl + mining tham số.
+        discovered = []
+        for tool in DISCOVERY_TOOLS:
+            res = _run(tool, url=base_url)
+            discovered.extend(res.get("urls", []) or [])
+        param_urls = select_param_urls(discovered, host, base_url=base_url)
+
+        # 4) Quét lỗ hổng web
+        _run("nuclei", url=base_url)
+        _run("nikto", url=base_url)
+        if https:
+            _run("sslscan", target=host)
+
+        # 5) Khai thác theo tham số đã khám phá (không có thì để tool tự crawl).
+        _run("sqlmap", url=base_url, urls=param_urls or None, cookie=cookie, crawl=True)
+        _run("dalfox", url=base_url, urls=param_urls or None, cookie=cookie)
+    elif https:
+        _run("sslscan", target=host)
+
+    findings = _dedup(findings)
     ok = any(s["ok"] for s in steps) or bool(services)
+    summary = _summary(findings, len(steps))
+    summary["param_urls"] = len(param_urls)
     return {"ok": ok, "lab": True, "mode": "pipeline",
-            "target": host, "url": target_url, "services": services,
-            "steps": steps, "findings": findings,
-            "summary": _summary(findings, len(steps))}
+            "target": host, "url": base_url, "services": services,
+            "attack_surface": param_urls,
+            "steps": steps, "findings": findings, "summary": summary}
 
 
 # ----------------------------------------------------------------------------
@@ -171,13 +206,16 @@ def _agent_prompt(host, url, catalog, ran, findings):
     lines.append("")
     lines.append("Đã chạy: " + (", ".join(ran) if ran else "(chưa có)"))
     lines.append(f"Số phát hiện hiện tại: {len(findings)}")
+    tops = [f.get("title", "") for f in findings if f.get("severity") in ("Critical", "High", "Medium")]
+    if tops:
+        lines.append("Phát hiện đáng chú ý: " + "; ".join(tops[:8]))
     lines.append("")
     lines.append('Trả JSON: {"category":"<nhóm>","tool":"<tên tool>","reason":"<ngắn>"}')
     lines.append('Nếu đã đủ thông tin, trả {"done": true}.')
     return "\n".join(lines)
 
 
-def run_agent(target, url=None, cookie="", client=None, max_steps=6, on_step=None):
+def run_agent(target, url=None, cookie="", client=None, max_steps=10, on_step=None):
     """Agent dùng LLM chọn tool từng bước. Lỗi LLM -> fallback run_pipeline()."""
     host = target_host(target)
     if not guard(host):

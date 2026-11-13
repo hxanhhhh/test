@@ -14,16 +14,8 @@
 <p class="text">Máy Kali: <span id="kali-badge" class="badge badge-wait">đang kiểm tra…</span>
   <small id="kali-url"></small></p>
 
-<h3>1) Recon tự động (nmap qua Kali)</h3>
-<p class="text">Chạy <strong>nmap thật trên Kali</strong> rồi tự nạp dịch vụ để đánh giá CVE. Mục tiêu phải là <strong>lab nội bộ</strong>.</p>
-<form action="{% url 'project_recon' project.pk %}" method="post">{% csrf_token %}
-<label>Mục tiêu recon (IP/host/URL lab):</label>
-<input type="text" name="target" value="{{ project.target_url }}" placeholder="127.0.0.1" required>
-<button>Recon tự động</button>
-</form>
-
-<h3>2) Kiểm thử bảo mật tự động (orchestrator)</h3>
-<p class="text">Chuỗi tool Kali tự chọn theo dịch vụ: recon → quét web → vuln → (nếu có param) sqlmap/dalfox.</p>
+<h3>Kiểm thử bảo mật tự động (orchestrator)</h3>
+<p class="text">Chuỗi tool Kali tự chọn theo dịch vụ: recon (nmap) → quét web → vuln → (nếu có param) sqlmap/dalfox. Dịch vụ tìm được tự đối chiếu CVE qua RAG. Chỉ host lab nội bộ.</p>
 <form id="pentest-form">{% csrf_token %}
   <label>Mục tiêu (host lab):</label>
   <input type="text" name="target" value="{{ project.target_url }}" placeholder="127.0.0.1" required>
@@ -84,6 +76,9 @@
           +'<span class="sev sev-Medium">M '+s.Medium+'</span> '
           +'<span class="sev sev-Low">L '+s.Low+'</span> '
           +'<span class="sev sev-Info">I '+s.Info+'</span></p>';
+      var asf=d.attack_surface||[];
+      if(asf.length){html+='<details><summary>Bề mặt tấn công: '+asf.length+' URL có tham số (feed vào sqlmap/dalfox)</summary><ul>';
+        asf.forEach(function(u){html+='<li><code>'+u.replace(/</g,'&lt;')+'</code></li>';});html+='</ul></details>';}
       html+='<table><tr><th>Tool</th><th>KQ</th><th>Phát hiện</th></tr>';
       (d.steps||[]).forEach(function(st){
         var det='';
@@ -96,6 +91,10 @@
             +'<td>'+(st.n_findings||0)+(det?'<details><summary>chi tiết</summary>'+det+'</details>':'')+'</td></tr>';
       });
       html+='</table>';
+      var cv=d.cve_stats;
+      if(cv && !cv.error){html+='<p><strong>Đối chiếu CVE (RAG):</strong> '+cv.with_cve+'/'+cv.services+' dịch vụ dính CVE · '+cv.total_cve+' CVE khớp (đã lọc chống bịa).</p>';}
+      else if(cv && cv.error){html+='<p><small>Đối chiếu CVE: '+cv.error+'</small></p>';}
+      if(d.save_error){html+='<p class="step-bad">Không lưu được vào DB: '+d.save_error+'</p>';}
       if(d.scan_url){html+='<p><a href="'+d.scan_url+'">Xem chi tiết scan #'+d.scan_id+' (đã lưu DB)</a></p>';}
       out.innerHTML=html;
     })

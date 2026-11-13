@@ -14,16 +14,24 @@ def register(reg, client):
         if not guard(url):
             return blocked("nuclei", url)
         cmd = (f"nuclei -u {shlex.quote(url)} -severity low,medium,high,critical "
-               f"-rate-limit 100 -timeout 10 -no-color -silent")
+               f"-rate-limit 150 -timeout 10 -no-color -silent")
 
         def parse(stdout):
             out = []
             for line in stdout.splitlines():
                 m = re.search(r"\[(critical|high|medium|low)\]", line, re.IGNORECASE)
-                if m:
-                    out.append(finding("nuclei", SEV[m.group(1).lower()], "Phát hiện (nuclei)",
-                                       line.strip()[:300], "Khắc phục theo template nuclei đã khớp."))
-            if not out and stdout:
-                out.append(finding("nuclei", "Info", "nuclei hoàn tất", "Không khớp template nào."))
-            return out[:20]
+                if not m:
+                    continue
+                # Dòng nuclei: [template-id] [proto] [severity] url ...
+                ids = re.findall(r"\[([a-z0-9][a-z0-9\-_]+)\]", line, re.IGNORECASE)
+                tpl = ids[0] if ids else "nuclei"
+                out.append(finding("nuclei", SEV[m.group(1).lower()],
+                                   f"nuclei: {tpl}", line.strip()[:300],
+                                   "Khắc phục theo template nuclei đã khớp."))
+            if not out:
+                msg = ("Không khớp template nào." if stdout.strip()
+                       else "nuclei không trả kết quả — có thể THIẾU TEMPLATE "
+                            "(chạy `nuclei -update-templates` trên Kali; cần internet).")
+                out.append(finding("nuclei", "Info", "nuclei hoàn tất", msg))
+            return out[:60]
         return run_tool(client, "nuclei", cmd, 360, parse)

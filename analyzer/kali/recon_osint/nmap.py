@@ -11,14 +11,21 @@ except Exception:  # pragma: no cover
 
 def register(reg, client):
     @reg.tool(name="nmap", title="Nmap – recon cổng/dịch vụ", category="recon_osint",
-              description="Quét cổng + nhận diện dịch vụ (-sV). Kết quả XML được đẩy vào RAG-CVE.",
+              description="Quét cổng + dịch vụ (-sV -sC) trên dải rộng. Kết quả XML đẩy vào RAG-CVE.",
               params=["target"])
-    def nmap(target):
+    def nmap(target, ports="1-10000", full=False, scripts=False):
         if not guard(target):
             return blocked("nmap", target)
         host = target_host(target)
-        cmd = f"nmap -sV -T4 -Pn --top-ports 100 -oX - {shlex.quote(host)}"
-        res = client.run(cmd, timeout=360)
+        # --version-all: nhận diện phiên bản tối đa (phục vụ đối chiếu CVE).
+        # Dải cổng rộng để bắt app lab cổng cao (3000 Juice, 4280 DVWA, 8080…).
+        # scripts=True thêm -sC (NSE) — MẶC ĐỊNH TẮT vì một số bản nmap crash khi -sC.
+        scope = "-p-" if full else f"-p {shlex.quote(str(ports))}"
+        sc = "-sC " if scripts else ""
+        # -n: TẮT phân giải DNS — một số bản nmap (massdns) crash khi reverse-DNS.
+        cmd = (f"nmap -sV --version-all -n {sc}-Pn -T4 {scope} "
+               f"-oX - {shlex.quote(host)}")
+        res = client.run(cmd, timeout=900)
         stdout = res.get("stdout", "") or ""
         services, findings = [], []
         if parse_nmap_xml and "<nmaprun" in stdout:

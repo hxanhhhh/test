@@ -23,8 +23,7 @@ from .analysis import DEFENSIVE_RULES, analyze_scan, plain_text
 # Trang chủ hợp nhất: Dự án + Kiểm thử chức năng + Trinh sát bảo mật
 # ---------------------------------------------------------------------------
 
-DEMO_ACTIONS = {'generate_functional', 'run_functional', 'run_agent',
-                'run_security', 'run_active_scan', 'run_auth_scan'}
+DEMO_ACTIONS = {'run_agent', 'run_security', 'run_auth_scan'}
 
 
 def _demo_defaults():
@@ -32,13 +31,10 @@ def _demo_defaults():
         'target_url': 'http://127.0.0.1:4280/login.php',
         'user_requirement': ('Điền admin vào ô Username, password vào ô Password, bấm Login; '
                              'xác nhận đăng nhập thành công khi trang có chữ Logout'),
-        'test_cases': None,
         'func_results': None,
         'sec_report': None,
         'saved_run_id': None,
         'save_error': None,
-        'scan_url': 'http://127.0.0.1:3000/rest/products/search?q=test',
-        'active_scan_mode': False,
         'login_url': 'http://127.0.0.1:4280/login.php',
         'login_goal': ('Điền admin vào ô Username, password vào ô Password, bấm Login; '
                        'xác nhận đăng nhập thành công khi trang có chữ Logout'),
@@ -94,10 +90,6 @@ def _save_functional_run(target_url, user_requirement, test_cases, func_results,
 
 def _demo_dashboard(request, action_type):
     """Xử lý các tab demo (chức năng / bảo mật) trên trang chủ hợp nhất."""
-    # Import muộn để Django khởi động không cần playwright.
-    from core_agent.functional_engine import FunctionalTestEngine
-    from core_agent.security_engine import SecurityTestEngine
-
     context = {
         'form': ProjectForm(),
         'projects': TestProject.objects.order_by('-created_at'),
@@ -106,43 +98,12 @@ def _demo_dashboard(request, action_type):
     target_url = request.POST.get('target_url', context['target_url'])
     context['target_url'] = target_url
 
-    if action_type == 'generate_functional':
-        context['active_tab'] = 'functional'
-        user_req = request.POST.get('user_requirement', 'Kiểm tra truy cập trang web')
-        context['user_requirement'] = user_req
-        engine = FunctionalTestEngine()
-        context['test_cases'] = engine.generate_test_cases(user_req, target_url=target_url)
-
-    elif action_type == 'run_functional':
-        context['active_tab'] = 'functional'
-        user_req = request.POST.get('user_requirement', '')
-        if user_req:
-            context['user_requirement'] = user_req
-        raw = request.POST.get('selected_cases', '[]')
-        try:
-            test_cases = json.loads(raw.replace("'", '"'))
-        except Exception:
-            test_cases = []
-        engine = FunctionalTestEngine()
-        func_results = engine.execute_functional_test(test_cases, target_url=target_url)
-        context['test_cases'] = test_cases
-        context['func_results'] = func_results
-        try:
-            run = _save_functional_run(
-                target_url, context['user_requirement'], test_cases,
-                func_results, getattr(engine, 'ollama_model', ''),
-            )
-            context['saved_run_id'] = run.pk
-        except Exception as exc:
-            context['save_error'] = str(exc)
-
-    elif action_type == 'run_agent':
+    if action_type == 'run_agent':
         context['active_tab'] = 'functional'
         goal = request.POST.get('user_requirement', '')
         if goal:
             context['user_requirement'] = goal
         func_results, run_status = _run_agent(target_url, goal or 'Kiểm thử truy cập trang')
-        context['test_cases'] = None
         context['func_results'] = func_results
         context['agent_mode'] = True
         context['agent_status'] = run_status
@@ -153,23 +114,10 @@ def _demo_dashboard(request, action_type):
             context['save_error'] = str(exc)
 
     elif action_type == 'run_security':
+        from core_agent.security_engine import SecurityTestEngine
         context['active_tab'] = 'security'
         engine = SecurityTestEngine()
         context['sec_report'] = engine.run_security_scan(target_url=target_url)
-
-    elif action_type == 'run_active_scan':
-        context['active_tab'] = 'security'
-        scan_url = request.POST.get('scan_url', target_url)
-        context['scan_url'] = scan_url
-        if request.POST.get('confirm_authorized') != 'on':
-            context['sec_report'] = {
-                'ai_summary': 'Bạn phải tích xác nhận được phép kiểm thử mục tiêu lab trước khi quét chủ động.',
-                'findings': [],
-            }
-        else:
-            from analyzer.active_scan import ActiveScanner
-            context['sec_report'] = ActiveScanner().scan(scan_url)
-        context['active_scan_mode'] = True
 
     elif action_type == 'run_auth_scan':
         context['active_tab'] = 'security'
@@ -179,7 +127,6 @@ def _demo_dashboard(request, action_type):
         context['login_url'] = login_url
         context['login_goal'] = login_goal
         context['sec_prompt'] = sec_prompt
-        context['active_scan_mode'] = True
         if request.POST.get('confirm_authorized') != 'on':
             context['sec_report'] = {
                 'ai_summary': 'Bạn phải tích xác nhận được phép kiểm thử mục tiêu lab trước khi quét.',
@@ -304,39 +251,6 @@ def scan_analyze(request, scan_id):
     return redirect('scan_detail', scan_id=scan.pk)
 
 
-@require_POST
-def project_recon(request, project_id):
-    """Recon TỰ ĐỘNG: chạy nmap thật trên Kali rồi nạp dịch vụ vào DB (thay upload XML)."""
-    project = get_object_or_404(TestProject, pk=project_id)
-    target = (request.POST.get('target') or project.target_url or '').strip()
-    back = f'/projects/{project_id}/?tab=security'
-    if not target:
-        messages.error(request, 'Hãy nhập mục tiêu recon (IP/host/URL lab nội bộ).')
-        return redirect(back)
-    from io import BytesIO
-    from analyzer.kali import build_registry
-    try:
-        res = build_registry().call('nmap', target=target)
-    except Exception as exc:
-        messages.error(request, f'Không gọi được Kali: {exc}. Kiểm tra kali_server + KALI_URL.')
-        return redirect(back)
-    if res.get('findings') and res['findings'][0].get('title') == 'Ngoài phạm vi lab':
-        messages.error(request, 'Mục tiêu không phải host nội bộ (chỉ recon lab được phép).')
-        return redirect(back)
-    xml = res.get('xml') or ''
-    if '<nmaprun' not in xml:
-        messages.error(request, 'nmap qua Kali không trả kết quả. Kiểm tra kali_server đang chạy và mục tiêu đúng.')
-        return redirect(back)
-    try:
-        scan = import_nmap_file(BytesIO(xml.encode('utf-8', 'ignore')),
-                                project=project, scan_method='nmap-kali')
-    except (ValueError, ValidationError) as exc:
-        messages.error(request, f'Không phân tích được kết quả nmap: {exc}')
-        return redirect(back)
-    messages.success(request, 'Recon tự động (nmap qua Kali) hoàn tất. Bấm "Đánh giá rủi ro bằng AI".')
-    return redirect('scan_detail', scan_id=scan.pk)
-
-
 def kali_status(request):
     """Kiểm tra kết nối tới máy Kali (gọi /health của kali_server). Trả JSON để
     dashboard hiển thị badge 'Kali: online/offline'."""
@@ -362,6 +276,7 @@ def _shape_result(result):
         'ok': result.get('ok', False), 'lab': result.get('lab', True),
         'mode': result.get('mode'), 'target': result.get('target'),
         'url': result.get('url'), 'summary': result['summary'],
+        'attack_surface': (result.get('attack_surface') or [])[:25],
         'steps': steps, 'error': result.get('error'),
     }
 
@@ -379,6 +294,7 @@ def _run_and_save(project, target, url, cookie, mode):
             scan = save_orchestrator_result(project, result)
             payload['scan_id'] = scan.pk
             payload['scan_url'] = reverse('scan_detail', args=[scan.pk])
+            payload['cve_stats'] = getattr(scan, 'cve_stats', None)
         except Exception as exc:  # noqa: BLE001
             payload['save_error'] = str(exc)
     return payload
@@ -393,26 +309,6 @@ def project_pentest(request, project_id):
     cookie = (request.POST.get('cookie') or '').strip()
     if not target:
         return JsonResponse({'ok': False, 'error': 'Thiếu mục tiêu kiểm thử.'}, status=400)
-    try:
-        return JsonResponse(_run_and_save(project, target, url, cookie, request.POST.get('mode')))
-    except Exception as exc:  # noqa: BLE001
-        return JsonResponse({'ok': False, 'error': f'Lỗi khi chạy: {exc}'}, status=500)
-
-
-@require_POST
-def kali_pentest_api(request):
-    """Chạy orchestrator qua Kali từ Dashboard; lưu vào một project mặc định."""
-    target = (request.POST.get('target') or '').strip()
-    url = (request.POST.get('url') or '').strip() or None
-    cookie = (request.POST.get('cookie') or '').strip()
-    if not target and url:
-        from urllib.parse import urlparse
-        target = urlparse(url).hostname or ''
-    if not target:
-        return JsonResponse({'ok': False, 'error': 'Thiếu mục tiêu (host hoặc URL lab).'}, status=400)
-    project, _ = TestProject.objects.get_or_create(
-        name='Kali Orchestrator (Dashboard)',
-        defaults={'description': 'Tự tạo để lưu kết quả chạy orchestrator từ Dashboard.'})
     try:
         return JsonResponse(_run_and_save(project, target, url, cookie, request.POST.get('mode')))
     except Exception as exc:  # noqa: BLE001

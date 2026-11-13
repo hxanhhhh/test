@@ -14,8 +14,7 @@ analyzer/        App chính:
   views.py         Trang chủ hợp nhất (3 tab) + API
   models.py        TestProject, FunctionalTestCase/Run, TestStepResult,
                    SecurityScan, TargetAsset, Service, SecurityFinding
-  agent_runner.py  Tác tử LLM điều khiển trình duyệt qua browser_tools (Chế độ B)
-  functional_... → engine kịch bản tĩnh (Chế độ A) nằm trong core_agent
+  agent_runner.py  Tác tử LLM điều khiển trình duyệt qua browser_tools
   analysis.py      Đánh giá rủi ro nmap bằng Ollama + RAG (version/CPE + range,
                    lọc CVE grounded chống "ảo")
   active_scan.py   Quét chủ động XSS/SQLi, GIỚI HẠN host nội bộ, payload benign
@@ -23,8 +22,7 @@ analyzer/        App chính:
   fetch_nvd_cve.py Tải CVE thật từ NVD (kèm product/version/CPE + khoảng phiên bản)
   rebuild_rag.py   Nạp knowledge_base/ vào ChromaDB (2 collection)
   knowledge_base/  Dữ liệu CVE (.json) + cẩm nang dịch vụ (.md)
-core_agent/      Engine demo dùng chung: functional_engine, browser_mcp,
-                 security_engine (trinh sát thụ động + RAG)
+core_agent/      security_engine (trinh sát thụ động + RAG)
 browser_tools/   MCP server độc lập: 7 tool trình duyệt có giới hạn scope
 scripts/         run_all.sh, benchmark_lab.py, make_report.py, demo_*, smoke_lab.py
 ```
@@ -74,18 +72,23 @@ bash scripts/run_all.sh
 
 1. **Quản lý dự án** — tạo dự án, import `nmap_sample.xml`, bấm *Đánh giá rủi ro
    bằng AI* (Ollama + RAG) rồi hỏi–đáp phòng thủ theo từng máy.
-2. **Kiểm thử chức năng**
-   - **Chế độ B — Agent tự động (khuyến nghị)**: nhập URL + mục tiêu tiếng Việt →
-     agent tự `inspect_page → fill/click/get_text`, **tự kiểm chứng trên trang** để
-     kết luận PASS/FAIL; mỗi bước có ảnh. Hợp luồng đăng nhập/điền form.
-   - **Chế độ A — Kịch bản tĩnh**: chỉ `navigate + check_title` (không đăng nhập).
-   - Mọi lần chạy lưu vào CSDL (xem `/admin/`).
+2. **Kiểm thử chức năng** — nhập URL + mục tiêu tiếng Việt → agent tự
+   `inspect_page → fill/click/get_text`, **tự kiểm chứng trên trang** để kết luận
+   PASS/FAIL; mỗi bước có ảnh. Hợp luồng đăng nhập/điền form. Mọi lần chạy lưu vào
+   CSDL (xem `/admin/`).
 3. **Trinh sát & bảo mật**
    - **Thụ động (chỉ đọc)**: header bảo mật, cookie flags, TLS, robots.txt + khuyến
      nghị từ RAG.
-   - **Chủ động trong lab**: phát hiện reflected XSS / SQLi error-based trên tham số
-     GET. **Chỉ chạy với host nội bộ** (localhost/IP private), payload benign, có ô
-     xác nhận được phép. Mục tiêu công khai bị từ chối.
+   - **Sau đăng nhập**: agent đăng nhập → tự điều hướng theo prompt → dò form và
+     quét XSS / SQLi error-based bằng phiên đăng nhập. **Chỉ host nội bộ**, payload
+     benign, có ô xác nhận được phép.
+
+Kiểm thử bằng **Kali** nằm trong trang từng dự án → tab *Security*. Pipeline:
+recon (`nmap -sV -sC`, dải cổng rộng) → **khám phá bề mặt tấn công** (crawl
+katana/hakrawler + mining tham số arjun → danh sách URL có tham số) → quét lỗ hổng
+(nuclei/nikto, sslscan nếu HTTPS) → **khai thác** (sqlmap `--forms --crawl --level 3
+--risk 2` chạy batch trên các URL khám phá được; dalfox file-mode) → đối chiếu CVE
+qua RAG. Chế độ *agent* để LLM tự chọn bước kế tiếp dựa trên phát hiện thực tế.
 
 ## Lab (DVWA + OWASP Juice Shop)
 

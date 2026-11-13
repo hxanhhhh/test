@@ -5,7 +5,6 @@ urlpatterns = [
     path('', views.dashboard_view, name='dashboard'),
     path('projects/<int:project_id>/', views.project_detail, name='project_detail'),
     path('projects/<int:project_id>/import/', views.project_import_nmap, name='project_import_nmap'),
-    path('projects/<int:project_id>/recon/', views.project_recon, name='project_recon'),
     path('scans/<int:scan_id>/', views.scan_detail, name='scan_detail'),
     path('scans/<int:scan_id>/analyze/', views.scan_analyze, name='scan_analyze'),
     path('api/upload-log/', views.upload_nmap_log, name='upload_log'),
@@ -14,5 +13,4 @@ urlpatterns = [
     path('api/chat-asset/<int:asset_id>/', views.chat_with_asset_ai, name='chat_asset'),
     path('api/kali-status/', views.kali_status, name='kali_status'),
     path('projects/<int:project_id>/pentest/', views.project_pentest, name='project_pentest'),
-    path('api/kali-pentest/', views.kali_pentest_api, name='kali_pentest_api'),
 ]

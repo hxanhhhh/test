@@ -15,8 +15,12 @@ SEV_MAP = {"critical": SecurityFinding.Severity.CRITICAL,
            "info": SecurityFinding.Severity.INFO}
 
 
-def save_orchestrator_result(project, result):
-    """Tạo một SecurityScan từ dict kết quả orchestrator. Trả về scan đã lưu."""
+def save_orchestrator_result(project, result, run_cve=True):
+    """Tạo một SecurityScan từ dict kết quả orchestrator. Trả về scan đã lưu.
+
+    run_cve=True: sau khi lưu dịch vụ (từ nmap-Kali), tự đối chiếu CVE qua RAG
+    (deterministic, không LLM). Thống kê gắn vào scan.cve_stats cho bên gọi hiển thị.
+    """
     status = (SecurityScan.Status.COMPLETED if result.get("ok")
               else SecurityScan.Status.PARTIAL)
     now = timezone.now()
@@ -62,4 +66,13 @@ def save_orchestrator_result(project, result):
                 description=(f.get("description") or "")[:4000],
                 recommendation=(f.get("recommendation") or "")[:2000],
             )
+
+    # Đối chiếu CVE qua RAG từ phiên bản dịch vụ nmap-Kali (không chặn việc lưu).
+    scan.cve_stats = None
+    if run_cve:
+        try:
+            from analyzer.analysis import match_cves_for_scan
+            scan.cve_stats = match_cves_for_scan(scan)
+        except Exception as exc:  # noqa: BLE001
+            scan.cve_stats = {"error": str(exc)}
     return scan

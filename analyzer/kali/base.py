@@ -1,7 +1,10 @@
 """Tiện ích dùng chung cho các tool Kali: giới hạn host lab, finding, chạy lệnh."""
+import re
 from urllib.parse import urlparse
 
 from analyzer.active_scan import is_lab_host
+
+URL_RE = re.compile(r'https?://[^\s"\'<>`\\)]+')
 
 
 def target_host(target):
@@ -33,6 +36,37 @@ def run_tool(client, tool, cmd, timeout, parse):
     findings = parse(stdout) or []
     return {"ok": res.get("success", False), "tool": tool, "command": cmd,
             "findings": findings, "raw": stdout[:4000]}
+
+
+def extract_urls(stdout, host=None):
+    """Lấy danh sách URL (duy nhất, giữ thứ tự) từ stdout của crawler.
+
+    host != None: chỉ giữ URL cùng host (an toàn scope). URL bị cắt đuôi dấu câu.
+    """
+    seen, out = set(), []
+    for raw in URL_RE.findall(stdout or ""):
+        url = raw.rstrip('.,;>"\')')
+        if url in seen:
+            continue
+        if host and (urlparse(url).hostname or "") != host:
+            continue
+        seen.add(url)
+        out.append(url)
+    return out
+
+
+def run_url_tool(client, tool, cmd, timeout, host=None, severity="Info"):
+    """Như run_tool nhưng CHO CRAWLER: trả thêm ``urls`` để feed sang quét lỗ hổng."""
+    res = client.run(cmd, timeout=timeout)
+    stdout = res.get("stdout", "") or ""
+    urls = extract_urls(stdout, host=host)
+    with_param = [u for u in urls if "?" in u]
+    desc = (f"Thu thập {len(urls)} URL, trong đó {len(with_param)} URL có tham số."
+            if urls else "(không thu được URL)")
+    return {"ok": res.get("success", False), "tool": tool, "command": cmd,
+            "findings": [finding(tool, severity, f"{tool}: {len(urls)} URL", desc,
+                                 "Dùng làm đầu vào cho sqlmap/dalfox.")],
+            "urls": urls, "raw": stdout[:4000]}
 
 
 def raw_parse(tool, severity="Info", title=None):

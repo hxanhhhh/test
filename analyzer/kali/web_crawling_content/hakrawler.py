@@ -5,23 +5,19 @@ Tool Kali độc lập (1 file = 1 tool) để dễ debug. Chỉ chạy trên ho
 """
 import shlex
 
-from analyzer.kali.base import guard, blocked, run_tool, raw_parse, target_host
+from analyzer.kali.base import guard, blocked, run_url_tool, target_host
 
 NAME = "hakrawler"
 TITLE = "hakrawler – crawler nhanh"
-DESCRIPTION = "Thu thập link trong trang."
+DESCRIPTION = "Thu thập link/endpoint làm đầu vào quét lỗ hổng."
 CATEGORY = "web_crawling_content"
-PARAM = "url"          # tên tham số đầu vào
-TIMEOUT = 120        # giây
-SEVERITY = "Info"
-DO_GUARD = True      # True = chỉ cho host lab
+PARAM = "url"
+TIMEOUT = 120
 
 
 def build_command(value):
-    """Dựng lệnh shell. value = host (PARAM='target') hoặc URL/chuỗi nguyên văn."""
-    a = value
-    qa = shlex.quote(a)
-    return f"echo {qa} | hakrawler"
+    # -d 2: sâu 2 cấp; -u: URL duy nhất; -insecure cho lab self-signed.
+    return f"echo {shlex.quote(value)} | hakrawler -d 2 -u -insecure"
 
 
 def register(reg, client):
@@ -29,9 +25,8 @@ def register(reg, client):
               description=DESCRIPTION, params=[PARAM])
     def _run(**kw):
         value = str(kw.get(PARAM, "") or "")
-        if DO_GUARD and not guard(value):
+        if not guard(value):
             return blocked(NAME, value)
-        arg = target_host(value) if PARAM == "target" else value
-        return run_tool(client, NAME, build_command(arg), TIMEOUT,
-                        raw_parse(NAME, SEVERITY))
+        return run_url_tool(client, NAME, build_command(value), TIMEOUT,
+                            host=target_host(value))
     return _run

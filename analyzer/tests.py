@@ -278,7 +278,7 @@ class ProjectInterfaceTests(TestCase):
         project = TestProject.objects.get()
         self.assertRedirects(response, f'/projects/{project.pk}/')
         self.assertContains(self.client.get(f'/projects/{project.pk}/'), 'Chưa có test case')
-        self.assertContains(self.client.get(f'/projects/{project.pk}/?tab=security'), 'Recon tự động')
+        self.assertContains(self.client.get(f'/projects/{project.pk}/?tab=security'), 'Chạy kiểm thử Kali')
         response = self.client.post(f'/projects/{project.pk}/import/', {'nmap_file': upload_file()}, follow=True)
         scan = project.scans.get()
         self.assertEqual(response.redirect_chain, [(f'/scans/{scan.pk}/', 302)])
