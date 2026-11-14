@@ -5,7 +5,9 @@ import shlex
 from analyzer.kali.base import guard, blocked, finding
 
 NAME = "dalfox"
-OPTS = "--silence --no-color --skip-bav --worker 20 --timeout 10"
+# --worker 5 + --delay 50 (ms): giảm đồng thời để không làm target (SPA/Node)
+# quá tải và chết giữa chừng. Trước đây --worker 20 góp phần làm Juice Shop crash.
+OPTS = "--silence --no-color --skip-bav --worker 5 --delay 50 --timeout 10"
 
 
 def _parse(stdout):

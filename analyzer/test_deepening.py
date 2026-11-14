@@ -267,6 +267,31 @@ class JsMinerTests(SimpleTestCase):
         self.assertEqual(res["findings"][0]["title"], "Ngoài phạm vi lab")
 
 
+class ExploitLoadTests(SimpleTestCase):
+    def test_sqlmap_single_thread(self):
+        from analyzer.kali.exploitation_frameworks.sqlmap import register
+        client = FakeClient()
+        reg = _reg_with(register, client)
+        reg.call("sqlmap", url="http://127.0.0.1/s?q=1")
+        self.assertIn("--threads 1", client.last_cmd)
+        self.assertNotIn("--threads 4", client.last_cmd)
+
+    def test_dalfox_low_worker(self):
+        from analyzer.kali.vuln_scanners.dalfox import register
+        client = FakeClient()
+        reg = _reg_with(register, client)
+        reg.call("dalfox", url="http://127.0.0.1/s?q=1")
+        self.assertIn("--worker 5", client.last_cmd)
+        self.assertNotIn("--worker 20", client.last_cmd)
+
+    def test_http_status_and_alive(self):
+        from analyzer.kali.orchestrator import _http_status, _alive
+        self.assertEqual(_http_status(FakeClient(stdout="200"), "http://127.0.0.1/"), 200)
+        self.assertEqual(_http_status(FakeClient(stdout="000"), "http://127.0.0.1/"), 0)
+        self.assertTrue(_alive(FakeClient(stdout="200"), "http://127.0.0.1/"))
+        self.assertFalse(_alive(FakeClient(stdout="000"), "http://127.0.0.1/"))
+
+
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
         item = {"cve": {"id": "CVE-2024-6387",

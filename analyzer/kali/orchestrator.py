@@ -12,7 +12,7 @@ import json
 from urllib.parse import urlparse
 
 from analyzer.kali import build_registry
-from analyzer.kali.base import guard, target_host
+from analyzer.kali.base import finding, guard, target_host
 
 # Cổng/dịch vụ coi là web.
 WEB_PORTS = {80, 443, 8080, 8000, 8443, 8888, 3000, 5000}
@@ -88,6 +88,22 @@ DISCOVERY_TOOLS = ["katana", "hakrawler", "jsminer", "arjun"]
 MAX_PARAM_URLS = 25  # giới hạn số URL feed sang sqlmap/dalfox cho đỡ lâu.
 
 
+def _http_status(client, url):
+    """Trả mã HTTP (int) của URL qua curl trên Kali; 0 nếu không phản hồi."""
+    try:
+        cmd = (f"curl -s -m 5 -o /dev/null -w '%{{http_code}}' "
+               f"{json.dumps(url)}")
+        out = (client.run(cmd, timeout=15).get("stdout", "") or "").strip()
+        return int(out) if out.isdigit() else 0
+    except Exception:
+        return 0
+
+
+def _alive(client, url):
+    """Target còn phục vụ? (có mã HTTP khác 000). Tránh khai thác vào khoảng không."""
+    return _http_status(client, url) != 0
+
+
 def select_param_urls(urls, host, base_url=None, limit=MAX_PARAM_URLS):
     """Lọc danh sách URL -> chỉ URL CÙNG HOST và CÓ THAM SỐ (để test SQLi/XSS).
 
@@ -131,6 +147,17 @@ def run_pipeline(target, url=None, cookie="", client=None, on_step=None):
             on_step(step)
         return res
 
+    def _note(tool, msg):
+        """Ghi một bước 'đã bỏ qua' (không chạy tool) để UI/stream thấy lý do."""
+        f = finding(tool, "Info", f"{tool}: bỏ qua",
+                    msg, "Khởi động lại target rồi chạy lại khai thác.")
+        step = {"tool": tool, "title": tool, "ok": False, "command": "",
+                "n_findings": 1, "findings": [f], "raw": msg}
+        steps.append(step)
+        findings.append(f)
+        if on_step:
+            on_step(step)
+
     # 1) Recon
     nmap_res = _run("nmap", target=host)
     services = nmap_res.get("services", []) or []
@@ -156,9 +183,16 @@ def run_pipeline(target, url=None, cookie="", client=None, on_step=None):
         if https:
             _run("sslscan", target=host)
 
-        # 5) Khai thác theo tham số đã khám phá (không có thì để tool tự crawl).
-        _run("sqlmap", url=base_url, urls=param_urls or None, cookie=cookie, crawl=True)
-        _run("dalfox", url=base_url, urls=param_urls or None, cookie=cookie)
+        # 5) Khai thác — nhưng chỉ khi target còn sống (tránh fuzz vào khoảng không
+        #    nếu bước trước đã làm nó chết). Kiểm tra trước mỗi tool nặng.
+        if _alive(client, base_url):
+            _run("sqlmap", url=base_url, urls=param_urls or None, cookie=cookie, crawl=True)
+        else:
+            _note("sqlmap", "Bỏ qua khai thác (target không phản hồi)")
+        if _alive(client, base_url):
+            _run("dalfox", url=base_url, urls=param_urls or None, cookie=cookie)
+        else:
+            _note("dalfox", "Bỏ qua khai thác (target không phản hồi)")
     elif https:
         _run("sslscan", target=host)
 
