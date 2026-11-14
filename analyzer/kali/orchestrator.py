@@ -84,7 +84,7 @@ def _auto_kwargs(params, host, url, cookie):
 # PIPELINE CỐ ĐỊNH
 # ----------------------------------------------------------------------------
 # Tool crawl/mining param — chạy để khám phá bề mặt tấn công.
-DISCOVERY_TOOLS = ["katana", "hakrawler", "arjun"]
+DISCOVERY_TOOLS = ["katana", "hakrawler", "jsminer", "arjun"]
 MAX_PARAM_URLS = 25  # giới hạn số URL feed sang sqlmap/dalfox cho đỡ lâu.
 
 

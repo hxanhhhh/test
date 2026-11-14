@@ -237,6 +237,36 @@ class CrawlerUrlTests(SimpleTestCase):
         self.assertIn("-jc", client.last_cmd)
 
 
+class JsMinerTests(SimpleTestCase):
+    def _reg(self, stdout=""):
+        from analyzer.kali.web_crawling_content.jsminer import register
+        client = FakeClient(stdout=stdout)
+        return client, _reg_with(register, client)
+
+    def test_command_fetches_js_and_greps_endpoints(self):
+        client, reg = self._reg()
+        reg.call("jsminer", url="http://127.0.0.1:3000")
+        cmd = client.last_cmd
+        self.assertIn(".js", cmd)          # lọc file .js
+        self.assertIn("/rest", cmd)        # regex endpoint
+        self.assertIn("grep -hoE", cmd)
+
+    def test_returns_param_urls_same_host(self):
+        # Mô phỏng stdout (đã ghép base_url) do shell sinh ra.
+        stdout = ("http://127.0.0.1:3000/rest/products/search?q=test\n"
+                  "http://127.0.0.1:3000/api/Challenges/?key=test\n"
+                  "http://evil.com/rest/x?y=test")
+        client, reg = self._reg(stdout=stdout)
+        res = reg.call("jsminer", url="http://127.0.0.1:3000")
+        self.assertIn("http://127.0.0.1:3000/rest/products/search?q=test", res["urls"])
+        self.assertNotIn("http://evil.com/rest/x?y=test", res["urls"])  # khác host -> loại
+
+    def test_public_host_blocked(self):
+        _, reg = self._reg()
+        res = reg.call("jsminer", url="http://8.8.8.8/")
+        self.assertEqual(res["findings"][0]["title"], "Ngoài phạm vi lab")
+
+
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
         item = {"cve": {"id": "CVE-2024-6387",
