@@ -23,6 +23,17 @@
   <input type="text" name="url" placeholder="http://127.0.0.1/dvwa/vulnerabilities/sqli/?id=1&Submit=Submit">
   <label>Cookie phiên — cho sqlmap sau đăng nhập (tùy chọn):</label>
   <input type="text" name="cookie" placeholder="PHPSESSID=...; security=low">
+  <details class="auth-box">
+    <summary>Để Agent tự đăng nhập lấy cookie (tùy chọn — thay cho cookie thủ công)</summary>
+    <label>URL trang đăng nhập:</label>
+    <input type="text" name="login_url" placeholder="http://127.0.0.1:4280/login.php">
+    <label>Mục tiêu đăng nhập (ngôn ngữ tự nhiên):</label>
+    <input type="text" name="login_goal" placeholder="Điền admin vào Username, password vào Password, bấm Login; thành công nếu có 'Logout'">
+    <label>Điều hướng sau đăng nhập (tới khu vực cần quét):</label>
+    <input type="text" name="sec_prompt" placeholder="Vào mục SQL Injection">
+    <label class="chk"><input type="checkbox" name="confirm_authorized"> Tôi xác nhận được phép kiểm thử mục tiêu lab này.</label>
+    <p class="hint">Agent sẽ đăng nhập, lấy cookie phiên rồi feed vào sqlmap/dalfox để quét vùng sau xác thực.</p>
+  </details>
   <label>Chế độ:</label>
   <select name="mode">
     <option value="pipeline">Pipeline cố định (ổn định — khuyên demo)</option>
@@ -44,6 +55,10 @@
 #pentest-result table{border-collapse:collapse;width:100%;margin-top:8px}
 #pentest-result th,#pentest-result td{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top;font-size:.9em}
 .step-ok{color:#2e7d32;font-weight:bold}.step-bad{color:#c62828;font-weight:bold}
+.auth-box{margin:6px 0;padding:6px 10px;border:1px dashed #90a4ae;border-radius:6px;background:#fafafa}
+.auth-box summary{cursor:pointer;font-weight:600}
+.auth-box .chk{font-weight:400}.auth-box .hint{font-size:.85em;color:#607d8b;margin:4px 0 0}
+.auth-info{background:#e8f5e9;border-left:4px solid #2e7d32;padding:6px 10px;border-radius:4px}
 </style>
 <script>
 (function(){
@@ -70,6 +85,11 @@
       if(!d.ok && d.error){out.innerHTML='<p class="step-bad">'+d.error+'</p>';return;}
       var s=d.summary||{};
       var html='<h4>Kết quả ('+(d.mode||'')+') — '+(d.target||'')+'</h4>';
+      if(d.auth){var a=d.auth;
+        html+='<p class="auth-info">🔐 Agent đăng nhập: <strong>'+(a.login_status||'')+'</strong>'
+            +' · Điều hướng: <strong>'+(a.nav_status||'')+'</strong>'
+            +' · '+(a.cookies||0)+' cookie '+(a.cookie_used?'(đã dùng để quét)':'(không có)')
+            +(a.scan_url?'<br><small>Quét trang: <code>'+a.scan_url.replace(/</g,'&lt;')+'</code></small>':'')+'</p>';}
       html+='<p>Tool chạy: '+s.tools_run+' · Phát hiện: '+s.total+' &nbsp; '
           +'<span class="sev sev-Critical">C '+s.Critical+'</span> '
           +'<span class="sev sev-High">H '+s.High+'</span> '

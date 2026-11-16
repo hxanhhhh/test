@@ -292,6 +292,73 @@ class ExploitLoadTests(SimpleTestCase):
         self.assertFalse(_alive(FakeClient(stdout="000"), "http://127.0.0.1/"))
 
 
+class AuthCookieTests(SimpleTestCase):
+    def test_cookies_to_header_basic_and_dedup(self):
+        from analyzer.agent_runner import cookies_to_header
+        s = cookies_to_header([
+            {"name": "PHPSESSID", "value": "abc", "domain": "127.0.0.1"},
+            {"name": "security", "value": "low", "domain": "127.0.0.1"},
+            {"name": "PHPSESSID", "value": "xyz", "domain": "127.0.0.1"},
+        ])
+        self.assertIn("security=low", s)
+        self.assertIn("PHPSESSID=xyz", s)   # cookie sau thắng
+        self.assertNotIn("abc", s)
+
+    def test_cookies_to_header_host_filter(self):
+        from analyzer.agent_runner import cookies_to_header
+        s = cookies_to_header([
+            {"name": "a", "value": "1", "domain": "127.0.0.1"},
+            {"name": "b", "value": "2", "domain": "evil.com"},
+        ], url="http://127.0.0.1:3000/x")
+        self.assertIn("a=1", s)
+        self.assertNotIn("b=2", s)          # khác host -> loại
+
+    def test_cookies_to_header_skips_empty_name(self):
+        from analyzer.agent_runner import cookies_to_header
+        self.assertEqual(cookies_to_header([{"name": "", "value": "x"}]), "")
+
+
+class AuthPentestGlueTests(SimpleTestCase):
+    def test_auth_pentest_builds_cookie_and_calls_pipeline(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "PASS"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/",
+            [{"name": "PHPSESSID", "value": "s1", "domain": "127.0.0.1"},
+             {"name": "security", "value": "low", "domain": "127.0.0.1"}])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}) as m:
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="login admin/password", sec_prompt="vào mục SQL Injection",
+                target="127.0.0.1", url=None, mode="pipeline")
+        args, _ = m.call_args
+        # args: (project, target, scan_url, cookie, mode)
+        self.assertEqual(args[2], "http://127.0.0.1:4280/vulnerabilities/sqli/")  # scan_url = auth_url
+        self.assertIn("PHPSESSID=s1", args[3])
+        self.assertIn("security=low", args[3])
+        self.assertEqual(payload["auth"]["login_status"], "PASS")
+        self.assertEqual(payload["auth"]["cookies"], 2)
+
+    def test_auth_pentest_prefers_explicit_url(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"}, "http://127.0.0.1:4280/home", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}) as m:
+            views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y",
+                target="127.0.0.1", url="http://127.0.0.1:4280/vulnerabilities/sqli/",
+                mode="pipeline")
+        args, _ = m.call_args
+        self.assertEqual(args[2], "http://127.0.0.1:4280/vulnerabilities/sqli/")  # URL chỉ định thắng
+
+
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
         item = {"cve": {"id": "CVE-2024-6387",

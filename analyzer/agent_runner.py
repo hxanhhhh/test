@@ -12,11 +12,33 @@ import asyncio
 import json
 import re
 import time
+from urllib.parse import urlsplit
 
 import requests
 
 from browser_tools import tools
 from browser_tools.session import BrowserSession
+
+
+def cookies_to_header(cookies, url=None):
+    """Chuyển danh sách cookie Playwright [{name,value,domain,path}] thành chuỗi
+    header 'name=value; name2=value2' để truyền cho sqlmap/dalfox (--cookie).
+
+    url != None: chỉ giữ cookie khớp host (so trùng domain, bỏ dấu '.' đầu) để
+    không rò cookie sang mục tiêu khác. Trùng tên -> cái sau thắng.
+    """
+    host = (urlsplit(url).hostname or "") if url else ""
+    pairs = {}
+    for c in cookies or []:
+        name = (c.get("name") or "").strip()
+        if not name:
+            continue
+        if host:
+            dom = (c.get("domain") or "").lstrip(".").lower()
+            if dom and not (host == dom or host.endswith("." + dom)):
+                continue
+        pairs[name] = c.get("value", "")
+    return "; ".join(f"{k}={v}" for k, v in pairs.items())
 
 
 SYSTEM_RULES = (

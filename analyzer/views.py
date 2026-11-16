@@ -300,16 +300,53 @@ def _run_and_save(project, target, url, cookie, mode):
     return payload
 
 
+def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, mode):
+    """Nối trọn luồng: Agent tự đăng nhập -> lấy cookie phiên -> chạy pipeline Kali
+    (sqlmap/dalfox...) trên vùng SAU đăng nhập bằng chính phiên đó, rồi lưu DB."""
+    from urllib.parse import urlsplit
+    from analyzer.agent_runner import FunctionalAgent, cookies_to_header
+    host = urlsplit(login_url).hostname or '127.0.0.1'
+    run_id = 'authpentest-' + re.sub(r'[^0-9]', '', '%.3f' % time.time())[-14:]
+    agent = FunctionalAgent(ollama_model=settings.OLLAMA_MODEL,
+                            ollama_url=settings.OLLAMA_URL, allowed_hosts=[host])
+    login_outcome, nav_outcome, auth_url, cookies = agent.run_auth_security(
+        run_id, login_url, login_goal, sec_prompt)
+    scan_url = url or auth_url                       # ưu tiên URL chỉ định, nếu không dùng trang sau điều hướng
+    # Lọc cookie theo HOST ĐĂNG NHẬP (nơi cookie được tạo), không theo host quét:
+    # trong lab agent đăng nhập qua 127.0.0.1 còn Kali quét qua 192.168.56.1.
+    cookie = cookies_to_header(cookies, url=login_url)
+    payload = _run_and_save(project, target, scan_url, cookie, mode)
+    payload['auth'] = {
+        'login_status': login_outcome.get('status'),
+        'nav_status': nav_outcome.get('status'),
+        'auth_url': auth_url, 'scan_url': scan_url,
+        'cookies': len(cookies), 'cookie_used': bool(cookie),
+    }
+    return payload
+
+
 @require_POST
 def project_pentest(request, project_id):
-    """Chạy orchestrator qua Kali cho một project, lưu DB rồi trả JSON cho UI."""
+    """Chạy orchestrator qua Kali cho một project, lưu DB rồi trả JSON cho UI.
+
+    Nếu POST có 'login_url': Agent tự đăng nhập trước, lấy cookie phiên rồi quét
+    vùng sau xác thực bằng phiên đó (cần tích 'confirm_authorized')."""
     project = get_object_or_404(TestProject, pk=project_id)
     target = (request.POST.get('target') or project.target_url or '').strip()
     url = (request.POST.get('url') or '').strip() or None
     cookie = (request.POST.get('cookie') or '').strip()
+    login_url = (request.POST.get('login_url') or '').strip()
     if not target:
         return JsonResponse({'ok': False, 'error': 'Thiếu mục tiêu kiểm thử.'}, status=400)
     try:
+        if login_url:
+            if request.POST.get('confirm_authorized') != 'on':
+                return JsonResponse({'ok': False,
+                    'error': 'Phải xác nhận được phép kiểm thử trước khi đăng nhập & quét.'}, status=400)
+            return JsonResponse(_run_auth_pentest(
+                project, login_url, (request.POST.get('login_goal') or '').strip(),
+                (request.POST.get('sec_prompt') or '').strip(),
+                target, url, request.POST.get('mode')))
         return JsonResponse(_run_and_save(project, target, url, cookie, request.POST.get('mode')))
     except Exception as exc:  # noqa: BLE001
         return JsonResponse({'ok': False, 'error': f'Lỗi khi chạy: {exc}'}, status=500)
