@@ -391,17 +391,61 @@ class FunctionalAgent:
                 return outcome, cookies
         return asyncio.run(_main())
 
-    def run_auth_security(self, run_id, login_url, login_goal, nav_goal):
+    async def _deterministic_nav(self, session, nav_url, login_url):
+        """PHA 2 tin cậy: điều hướng THẲNG tới trang mục tiêu thay vì để model tự
+        bấm menu. Nếu phiên chưa thực sự đăng nhập, app sẽ đẩy về trang login ->
+        phát hiện được và báo FAIL rõ ràng (thay vì 'kẹt ở trang login' âm thầm).
+        """
+        nav = await tools.navigate(session, nav_url)
+        cur = await tools.get_current_url(session)
+        final_url = ((cur.get("data") or {}).get("url") or "") if cur.get("ok") else ""
+        login_page = (urlsplit(login_url).path.rsplit("/", 1)[-1] or "").lower()
+        bounced = bool(login_page) and login_page in final_url.lower()
+        want_path = urlsplit(nav_url).path.rstrip("/").lower()
+        got_path = urlsplit(final_url).path.rstrip("/").lower()
+        reached = (want_path in got_path) if want_path else bool(final_url)
+        ok = bool(nav.get("ok")) and reached and not bounced
+        if bounced:
+            reason = "Bị đẩy về trang đăng nhập -> phiên CHƯA xác thực"
+        elif not reached:
+            reason = f"Không tới được trang mục tiêu (đang ở {final_url})"
+        else:
+            reason = "Điều hướng thẳng tới trang mục tiêu bằng phiên đã đăng nhập"
+        goal = f"mở thẳng {nav_url}"
+        step = self._mk(1, "navigate", nav_url, goal, nav, None,
+                        reason=reason, step_status="PASS" if ok else "FAIL")
+        return {"status": "PASS" if ok else "FAIL", "goal": goal, "results": [step]}
+
+    def run_auth_security(self, run_id, login_url, login_goal, nav_goal,
+                          nav_url=None, set_cookies=None):
         """Hai pha trong CÙNG một phiên trình duyệt:
         1) đăng nhập theo login_goal;
-        2) tự điều hướng theo nav_goal (prompt bảo mật, vd 'vào mục SQL Injection').
+        2) điều hướng sang trang cần quét.
+           - Nếu có `nav_url`: đi THẲNG tới đó (tin cậy, không phụ thuộc model bấm menu).
+           - Nếu không: để model tự điều hướng theo nav_goal.
+        `set_cookies` (vd {"security": "low"}) được đặt lên phiên ĐÃ đăng nhập trước
+        khi điều hướng — cần cho DVWA vì mặc định security=impossible thì không dính lỗi.
         Trả: (login_outcome, nav_outcome, url_hiện_tại, cookies) để quét tiếp.
         """
         async def _main():
             async with BrowserSession(run_id, self.allowed_hosts,
                                       timeout_ms=self.timeout_ms) as session:
                 login_outcome = await self._loop(session, login_url, login_goal)
-                nav_outcome = await self._loop(session, None, nav_goal, initial_navigate=False)
+                # Đặt cookie bảo mật (vd DVWA security=low) lên phiên đã đăng nhập.
+                if set_cookies and session._context is not None:
+                    sp = urlsplit(login_url)
+                    origin = f"{sp.scheme}://{sp.netloc}"
+                    try:
+                        await session._context.add_cookies([
+                            {"name": str(k), "value": str(v), "url": origin}
+                            for k, v in set_cookies.items()
+                        ])
+                    except Exception:
+                        pass
+                if nav_url:
+                    nav_outcome = await self._deterministic_nav(session, nav_url, login_url)
+                else:
+                    nav_outcome = await self._loop(session, None, nav_goal, initial_navigate=False)
                 cur = await tools.get_current_url(session)
                 url = (cur.get("data") or {}).get("url") if cur.get("ok") else None
                 cookies = []

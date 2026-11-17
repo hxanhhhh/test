@@ -29,10 +29,12 @@
     <input type="text" name="login_url" placeholder="http://127.0.0.1:4280/login.php">
     <label>Mục tiêu đăng nhập (ngôn ngữ tự nhiên):</label>
     <input type="text" name="login_goal" placeholder="Điền admin vào Username, password vào Password, bấm Login; thành công nếu có 'Logout'">
-    <label>Điều hướng sau đăng nhập (tới khu vực cần quét):</label>
+    <label>Điều hướng sau đăng nhập (chỉ dùng khi KHÔNG điền "URL trang quét" ở trên):</label>
     <input type="text" name="sec_prompt" placeholder="Vào mục SQL Injection">
+    <label>Cookie bảo mật đặt sẵn sau đăng nhập (DVWA):</label>
+    <input type="text" name="sec_cookie" value="security=low" placeholder="security=low">
     <label class="chk"><input type="checkbox" name="confirm_authorized"> Tôi xác nhận được phép kiểm thử mục tiêu lab này.</label>
-    <p class="hint">Agent sẽ đăng nhập, lấy cookie phiên rồi feed vào sqlmap/dalfox để quét vùng sau xác thực.</p>
+    <p class="hint">Nếu điền "URL trang quét", Agent sẽ đi THẲNG tới trang đó bằng phiên đã đăng nhập (tin cậy hơn để model tự bấm menu) và đặt sẵn cookie bảo mật, rồi feed cookie vào sqlmap/dalfox để quét vùng sau xác thực.</p>
   </details>
   <label>Chế độ:</label>
   <select name="mode">
@@ -86,9 +88,12 @@
       var s=d.summary||{};
       var html='<h4>Kết quả ('+(d.mode||'')+') — '+(d.target||'')+'</h4>';
       if(d.auth){var a=d.auth;
-        html+='<p class="auth-info">🔐 Agent đăng nhập: <strong>'+(a.login_status||'')+'</strong>'
-            +' · Điều hướng: <strong>'+(a.nav_status||'')+'</strong>'
+        var authed=a.authenticated?'✅ ĐÃ xác thực (vào được vùng gated)':'⚠️ CHƯA chắc đã xác thực';
+        html+='<p class="auth-info">🔐 '+authed
+            +' · Agent login (self): <strong>'+(a.login_status||'')+'</strong>'
+            +' · Vào vùng sau đăng nhập: <strong>'+(a.nav_status||'')+'</strong>'
             +' · '+(a.cookies||0)+' cookie '+(a.cookie_used?'(đã dùng để quét)':'(không có)')
+            +(a.sec_cookie?' · cookie bảo mật: <code>'+a.sec_cookie.replace(/</g,'&lt;')+'</code>':'')
             +(a.scan_url?'<br><small>Quét trang: <code>'+a.scan_url.replace(/</g,'&lt;')+'</code></small>':'')+'</p>';}
       html+='<p>Tool chạy: '+s.tools_run+' · Phát hiện: '+s.total+' &nbsp; '
           +'<span class="sev sev-Critical">C '+s.Critical+'</span> '

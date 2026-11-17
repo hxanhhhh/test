@@ -300,27 +300,55 @@ def _run_and_save(project, target, url, cookie, mode):
     return payload
 
 
-def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, mode):
-    """Nối trọn luồng: Agent tự đăng nhập -> lấy cookie phiên -> chạy pipeline Kali
-    (sqlmap/dalfox...) trên vùng SAU đăng nhập bằng chính phiên đó, rồi lưu DB."""
+def _parse_cookie_pairs(raw):
+    """'security=low; foo=bar' -> {'security': 'low', 'foo': 'bar'} (bỏ cặp rỗng)."""
+    out = {}
+    for part in (raw or '').replace(',', ';').split(';'):
+        if '=' in part:
+            k, v = part.split('=', 1)
+            k = k.strip()
+            if k:
+                out[k] = v.strip()
+    return out
+
+
+def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, mode,
+                      sec_cookie='security=low'):
+    """Nối trọn luồng: Agent tự đăng nhập -> điều hướng THẲNG tới trang quét bằng
+    phiên đã xác thực (đặt sẵn cookie bảo mật, vd DVWA security=low) -> lấy cookie
+    phiên -> chạy pipeline Kali (sqlmap/dalfox...) trên vùng SAU đăng nhập, lưu DB."""
     from urllib.parse import urlsplit
     from analyzer.agent_runner import FunctionalAgent, cookies_to_header
-    host = urlsplit(login_url).hostname or '127.0.0.1'
+    lu = urlsplit(login_url)
+    host = lu.hostname or '127.0.0.1'
+    # Trang cần quét nằm trên host Kali (vd 192.168.56.1), nhưng agent phải MỞ nó
+    # trên host ĐĂNG NHẬP (vd 127.0.0.1) để dùng đúng phiên -> ánh xạ path sang host login.
+    nav_url = None
+    if url:
+        su = urlsplit(url)
+        nav_url = f"{lu.scheme}://{lu.netloc}{su.path}" + (f"?{su.query}" if su.query else '')
+    set_cookies = _parse_cookie_pairs(sec_cookie)
     run_id = 'authpentest-' + re.sub(r'[^0-9]', '', '%.3f' % time.time())[-14:]
     agent = FunctionalAgent(ollama_model=settings.OLLAMA_MODEL,
                             ollama_url=settings.OLLAMA_URL, allowed_hosts=[host])
     login_outcome, nav_outcome, auth_url, cookies = agent.run_auth_security(
-        run_id, login_url, login_goal, sec_prompt)
+        run_id, login_url, login_goal, sec_prompt,
+        nav_url=nav_url, set_cookies=set_cookies)
     scan_url = url or auth_url                       # ưu tiên URL chỉ định, nếu không dùng trang sau điều hướng
     # Lọc cookie theo HOST ĐĂNG NHẬP (nơi cookie được tạo), không theo host quét:
     # trong lab agent đăng nhập qua 127.0.0.1 còn Kali quét qua 192.168.56.1.
     cookie = cookies_to_header(cookies, url=login_url)
     payload = _run_and_save(project, target, scan_url, cookie, mode)
+    # Khi đi thẳng tới trang gated mà KHÔNG bị đẩy về login -> chứng minh đã xác thực,
+    # kể cả khi self-verdict đăng nhập của model (7B) báo FAIL nhầm.
+    authenticated = bool(nav_url) and nav_outcome.get('status') == 'PASS'
     payload['auth'] = {
         'login_status': login_outcome.get('status'),
         'nav_status': nav_outcome.get('status'),
-        'auth_url': auth_url, 'scan_url': scan_url,
+        'authenticated': authenticated,
+        'auth_url': auth_url, 'scan_url': scan_url, 'nav_url': nav_url,
         'cookies': len(cookies), 'cookie_used': bool(cookie),
+        'sec_cookie': '; '.join(f'{k}={v}' for k, v in set_cookies.items()),
     }
     return payload
 
@@ -346,7 +374,8 @@ def project_pentest(request, project_id):
             return JsonResponse(_run_auth_pentest(
                 project, login_url, (request.POST.get('login_goal') or '').strip(),
                 (request.POST.get('sec_prompt') or '').strip(),
-                target, url, request.POST.get('mode')))
+                target, url, request.POST.get('mode'),
+                sec_cookie=(request.POST.get('sec_cookie') or 'security=low').strip()))
         return JsonResponse(_run_and_save(project, target, url, cookie, request.POST.get('mode')))
     except Exception as exc:  # noqa: BLE001
         return JsonResponse({'ok': False, 'error': f'Lỗi khi chạy: {exc}'}, status=500)

@@ -358,6 +358,53 @@ class AuthPentestGlueTests(SimpleTestCase):
         args, _ = m.call_args
         self.assertEqual(args[2], "http://127.0.0.1:4280/vulnerabilities/sqli/")  # URL chỉ định thắng
 
+    def test_auth_pentest_maps_nav_url_to_login_host_and_sets_sec_cookie(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "PASS"}, "http://127.0.0.1:4280/x", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}):
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y", target="192.168.56.1",
+                # Trang quét nằm trên host Kali, nhưng agent phải mở trên host đăng nhập:
+                url="http://192.168.56.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit",
+                mode="pipeline", sec_cookie="security=low")
+        _, kw = agent.run_auth_security.call_args
+        self.assertEqual(kw["nav_url"],
+                         "http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit")
+        self.assertEqual(kw["set_cookies"], {"security": "low"})
+        # nav=PASS trên trang gated -> coi là đã xác thực dù self-verdict login=PASS/FAIL.
+        self.assertTrue(payload["auth"]["authenticated"])
+
+    def test_authenticated_false_when_nav_fail(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"}, "http://127.0.0.1:4280/login.php", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}):
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y", target="192.168.56.1",
+                url="http://192.168.56.1:4280/vulnerabilities/sqli/", mode="pipeline")
+        self.assertFalse(payload["auth"]["authenticated"])
+
+
+class ParseCookiePairsTests(SimpleTestCase):
+    def test_parses_and_strips(self):
+        import analyzer.views as views
+        self.assertEqual(views._parse_cookie_pairs("security=low; PHPSESSID=abc"),
+                         {"security": "low", "PHPSESSID": "abc"})
+
+    def test_empty_and_malformed(self):
+        import analyzer.views as views
+        self.assertEqual(views._parse_cookie_pairs(""), {})
+        self.assertEqual(views._parse_cookie_pairs("novalue; =bad; ok=1"), {"ok": "1"})
+
 
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
