@@ -89,6 +89,15 @@ dd{margin:0 0 .4rem}
 .sev-Medium{background:var(--sev-med)}.sev-Low{background:var(--sev-low)}.sev-Info{background:var(--sev-info)}
 .step-ok{color:var(--ok);font-weight:700}.step-bad{color:var(--bad);font-weight:700}
 
+/* clickable row list (dự án / scan) */
+.scan-list{display:flex;flex-direction:column;gap:.4rem}
+.scan-row{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border:1px solid var(--line);
+  border-radius:10px;background:#fff;color:var(--ink)}
+.scan-row:hover{text-decoration:none;border-color:var(--brand-2);background:#f8faff}
+.scan-id{font-weight:700;color:var(--brand);min-width:2.5rem}
+.scan-target{font-weight:600}
+.scan-row .muted{margin-left:auto;text-align:right}
+
 .errorlist,.error{color:var(--bad)}.success{color:var(--ok)}
 ul[role=status]{list-style:none;padding:0;margin:0 0 1rem}
 ul[role=status] li{padding:.7rem 1rem;border-radius:10px;margin-bottom:.5rem;background:#dbeafe;border-left:4px solid var(--brand)}
