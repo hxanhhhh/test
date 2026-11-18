@@ -344,6 +344,9 @@ def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, m
     authenticated = bool(nav_url) and nav_outcome.get('status') == 'PASS'
     payload['auth'] = {
         'login_status': login_outcome.get('status'),
+        'login_verified': login_outcome.get('verified_login', False),
+        'login_note': login_outcome.get('verify_note', ''),
+        'login_by_objective': login_outcome.get('status_source') == 'objective',
         'nav_status': nav_outcome.get('status'),
         'authenticated': authenticated,
         'auth_url': auth_url, 'scan_url': scan_url, 'nav_url': nav_url,

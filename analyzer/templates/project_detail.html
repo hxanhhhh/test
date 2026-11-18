@@ -164,7 +164,9 @@
                                 :'<i class="bi bi-shield-exclamation"></i> CHƯA chắc đã xác thực';
         html+='<div class="'+cls+'"><strong>'+head+'</strong>'
             +'<div style="margin-top:.35rem;font-size:.88rem">'
-            +'Agent login (self): <strong>'+esc(a.login_status)+'</strong> · '
+            +'Agent login: <strong>'+esc(a.login_status)+'</strong>'
+            +(a.login_by_objective?' <span class="muted">(xác nhận khách quan)</span>':'')
+            +(a.login_note?' <span class="muted" title="'+esc(a.login_note)+'">ⓘ</span>':'')+' · '
             +'Vào vùng sau đăng nhập: <strong>'+esc(a.nav_status)+'</strong> · '
             +(a.cookies||0)+' cookie '+(a.cookie_used?'(đã dùng để quét)':'(không có)')
             +(a.sec_cookie?' · bảo mật: <code>'+esc(a.sec_cookie)+'</code>':'')

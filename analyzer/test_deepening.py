@@ -394,6 +394,39 @@ class AuthPentestGlueTests(SimpleTestCase):
         self.assertFalse(payload["auth"]["authenticated"])
 
 
+class LoginVerifyTests(SimpleTestCase):
+    """_login_ok: kiểm chứng khách quan đã đăng nhập (độc lập self-verdict model)."""
+
+    def _run(self, cur_url, body="", title=""):
+        import asyncio
+        from unittest import mock
+        import analyzer.agent_runner as ar
+        agent = ar.FunctionalAgent(ollama_model="m", ollama_url="u", allowed_hosts=["127.0.0.1"])
+
+        async def cur(_s): return {"ok": True, "data": {"url": cur_url}}
+        async def gtext(_s, _r=""): return {"ok": True, "data": {"text": body}}
+        async def insp(_s): return {"ok": True, "data": {"title": title}}
+        fake = mock.Mock()
+        fake.get_current_url = cur; fake.get_text = gtext; fake.inspect_page = insp
+        with mock.patch.object(ar, "tools", fake):
+            return asyncio.run(agent._login_ok(object(), "http://127.0.0.1:4280/login.php"))
+
+    def test_left_login_page(self):
+        ok, why = self._run("http://127.0.0.1:4280/index.php")
+        self.assertTrue(ok)
+        self.assertIn("rời trang", why)
+
+    def test_auth_hint_in_body_even_if_same_url(self):
+        ok, why = self._run("http://127.0.0.1:4280/login.php", body="... Logout ...")
+        self.assertTrue(ok)
+        self.assertIn("logout", why.lower())
+
+    def test_still_on_login_no_hint(self):
+        ok, why = self._run("http://127.0.0.1:4280/login.php",
+                            body="Username Password Login failed")
+        self.assertFalse(ok)
+
+
 class ParseCookiePairsTests(SimpleTestCase):
     def test_parses_and_strips(self):
         import analyzer.views as views

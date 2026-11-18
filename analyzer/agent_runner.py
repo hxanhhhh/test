@@ -105,6 +105,11 @@ class FunctionalAgent:
     INTERACTIVE_ROLES = {"textbox", "searchbox", "button", "link",
                          "combobox", "checkbox", "radio"}
 
+    # Dấu hiệu KHÁCH QUAN cho biết đã đăng nhập (dùng để sửa self-verdict model hay sai).
+    AUTH_HINTS = ("logout", "log out", "sign out", "signout", "log off",
+                  "đăng xuất", "dang xuat", "thoát", "welcome", "dashboard",
+                  "my account", "signed in", "đăng nhập thành công")
+
     @staticmethod
     def _extract_success(goal):
         """Rút từ khóa báo hiệu thành công từ mục tiêu (vd 'Logout') để tự xác nhận."""
@@ -391,6 +396,31 @@ class FunctionalAgent:
                 return outcome, cookies
         return asyncio.run(_main())
 
+    async def _login_ok(self, session, login_url):
+        """Kiểm chứng KHÁCH QUAN đã đăng nhập, độc lập với self-verdict của model 7B:
+        (a) đã RỜI trang đăng nhập, hoặc (b) trang có dấu hiệu đã đăng nhập
+        (Logout/Welcome/Đăng xuất...). Dùng để nâng login FAIL (chấm nhầm) -> PASS."""
+        cur = await tools.get_current_url(session)
+        url = ((cur.get("data") or {}).get("url") or "") if cur.get("ok") else ""
+        login_page = (urlsplit(login_url).path.rsplit("/", 1)[-1] or "").lower()
+        cur_page = urlsplit(url).path.rsplit("/", 1)[-1].lower()
+        left_login = bool(url) and bool(login_page) and login_page not in url.lower()
+        body = ""
+        gt = await tools.get_text(session, "")
+        if gt.get("ok"):
+            body = str((gt.get("data") or {}).get("text", "")).lower()
+        insp = await tools.inspect_page(session)
+        title = str((insp.get("data") or {}).get("title", "")).lower() if insp.get("ok") else ""
+        hay = title + "\n" + body
+        hint = next((h for h in self.AUTH_HINTS if h in hay), None)
+        ok = left_login or bool(hint)
+        why = []
+        if left_login:
+            why.append(f"đã rời trang đăng nhập (ở {cur_page or url})")
+        if hint:
+            why.append(f"thấy dấu hiệu đăng nhập '{hint}'")
+        return ok, (" & ".join(why) or "chưa thấy dấu hiệu đã đăng nhập")
+
     async def _deterministic_nav(self, session, nav_url, login_url):
         """PHA 2 tin cậy: điều hướng THẲNG tới trang mục tiêu thay vì để model tự
         bấm menu. Nếu phiên chưa thực sự đăng nhập, app sẽ đẩy về trang login ->
@@ -431,6 +461,17 @@ class FunctionalAgent:
             async with BrowserSession(run_id, self.allowed_hosts,
                                       timeout_ms=self.timeout_ms) as session:
                 login_outcome = await self._loop(session, login_url, login_goal)
+                # Sửa self-verdict: model 7B hay chấm FAIL nhầm dù đã đăng nhập. Nếu có
+                # bằng chứng khách quan (rời trang login / thấy Logout...) thì nâng PASS.
+                try:
+                    verified, why = await self._login_ok(session, login_url)
+                except Exception:
+                    verified, why = False, "không kiểm chứng được"
+                login_outcome["verified_login"] = verified
+                login_outcome["verify_note"] = why
+                if verified and login_outcome.get("status") != "PASS":
+                    login_outcome["status"] = "PASS"
+                    login_outcome["status_source"] = "objective"  # nâng từ self-verdict
                 # Đặt cookie bảo mật (vd DVWA security=low) lên phiên đã đăng nhập.
                 if set_cookies and session._context is not None:
                     sp = urlsplit(login_url)
