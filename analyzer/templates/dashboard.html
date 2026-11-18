@@ -116,7 +116,7 @@
   <section>
     <h2><i class="bi bi-file-earmark-medical" style="color:var(--bad)"></i> Báo cáo đánh giá bảo mật</h2>
     <h3 style="margin-top:0"><i class="bi bi-robot" style="color:var(--brand)"></i> Đánh giá tổng quan</h3>
-    <div class="text" style="background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">{{ sec_report.ai_summary }}</div>
+    <div class="text" style="background:rgba(10,17,32,.6);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">{{ sec_report.ai_summary }}</div>
     <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)"></i> Phát hiện & khuyến nghị (CVE RAG)</h3>
     {% for f in sec_report.findings %}
     <article style="border-left:4px solid var(--warn)">
@@ -135,10 +135,10 @@
 <style>
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
 @media(max-width:720px){.cols{grid-template-columns:1fr}}
-.note{padding:.7rem 1rem;border-radius:10px;font-size:.92rem;margin:.2rem 0 .6rem;border:1px solid var(--line)}
-.note-info{background:#eff6ff;border-color:#bfdbfe;border-left:4px solid var(--brand)}
-.note-ok{background:#ecfdf5;border-color:#a7f3d0;border-left:4px solid var(--ok)}
-.note-bad{background:#fef2f2;border-color:#fecaca;border-left:4px solid var(--bad)}
+.note{padding:.72rem 1rem;border-radius:10px;font-size:.92rem;margin:.2rem 0 .6rem;border:1px solid var(--line)}
+.note-info{background:rgba(34,211,238,.07);border-color:rgba(34,211,238,.3);border-left:3px solid var(--brand)}
+.note-ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.35);border-left:3px solid var(--ok)}
+.note-bad{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.35);border-left:3px solid var(--bad)}
 .dash-tabs a{cursor:pointer}
 form p{margin:.2rem 0 .6rem}
 </style>

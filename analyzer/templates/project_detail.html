@@ -111,26 +111,21 @@
 <style>
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
-.auth-box{margin-top:1rem;border:1px solid var(--line);border-radius:12px;background:#f8fafc;overflow:hidden}
-.auth-box>summary{cursor:pointer;font-weight:600;padding:.8rem 1rem;list-style:none;color:#334155}
+.auth-box{margin-top:1rem;border:1px solid var(--line);border-radius:12px;background:rgba(10,17,32,.55);overflow:hidden}
+.auth-box>summary{cursor:pointer;font-weight:600;padding:.8rem 1rem;list-style:none;color:#b9c7dc}
 .auth-box>summary::-webkit-details-marker{display:none}
 .auth-box>summary i{color:var(--brand)}
-.auth-box[open]>summary{border-bottom:1px solid var(--line);background:#eef2ff}
+.auth-box[open]>summary{border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(34,211,238,.1),transparent);color:var(--brand)}
 .auth-body{padding:.3rem 1rem 1rem}
-.auth-box .hint{font-size:.85rem;color:var(--muted);margin:.7rem 0 0;background:#eef2ff;padding:.6rem .8rem;border-radius:9px}
-.auth-info{background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid var(--ok);
+.auth-box .hint{font-size:.85rem;color:var(--muted);margin:.7rem 0 0;
+  background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);padding:.65rem .85rem;border-radius:9px}
+.auth-info{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);border-left:3px solid var(--ok);
   padding:.7rem 1rem;border-radius:10px;margin:.3rem 0 .8rem;font-size:.92rem}
-.auth-info.warn{background:#fff7ed;border-color:#fed7aa;border-left-color:var(--warn)}
+.auth-info.warn{background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.35);border-left-color:var(--warn)}
 #pentest-result{margin-top:1.2rem}
 #pentest-result table{margin-top:.6rem;font-size:.9rem}
 .sumbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.5rem 0}
-.scan-list{display:flex;flex-direction:column;gap:.4rem}
-.scan-row{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border:1px solid var(--line);
-  border-radius:10px;background:#fff;color:var(--ink)}
-.scan-row:hover{text-decoration:none;border-color:var(--brand-2);background:#f8faff}
-.scan-id{font-weight:700;color:var(--brand);min-width:2.5rem}
-.scan-target{font-weight:600}.scan-row .spacer{flex:1}
-.scan-row .muted{margin-left:auto}
 </style>
 <script>
 (function(){
