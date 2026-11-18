@@ -130,4 +130,7 @@ CHROMA_PATH = os.environ.get('CHROMA_PATH', str(BASE_DIR / 'chroma_data'))
 
 # Máy Kali (MCP-Kali-Server). Django chạy máy chính, Kali là VM riêng -> đặt IP VM.
 # Ví dụ: export KALI_URL=http://192.168.56.10:5000
-KALI_URL = os.environ.get('KALI_URL', 'http://127.0.0.1:5000')
+KALI_URL = os.environ.get('KALI_URL', 'http://192.168.56.10:5000')
+# Host mà KALI vào được để quét lab (socat forward 192.168.56.1 -> 127.0.0.1 trên máy chính).
+# Agent đăng nhập qua 127.0.0.1, nhưng Kali phải quét qua host này.
+KALI_LAB_HOST = os.environ.get('KALI_LAB_HOST', '192.168.56.1')

@@ -96,15 +96,15 @@
 
   <section>
     <h2><i class="bi bi-key" style="color:var(--brand)"></i> Kiểm thử bảo mật SAU ĐĂNG NHẬP (prompt)</h2>
-    <div class="note note-info"><i class="bi bi-info-circle"></i> Agent <strong>đăng nhập</strong> rồi <strong>tự điều hướng theo prompt</strong> tới vùng cần test, sau đó <strong>dò tham số form và quét XSS/SQLi</strong> bằng chính phiên đăng nhập. Chỉ host nội bộ. (DVWA cần Security = <em>low</em>.)</div>
+    <div class="note note-info"><i class="bi bi-info-circle"></i> Agent <strong>đăng nhập</strong> → điều hướng tới vùng cần test → chạy <strong>công cụ Kali thật (sqlmap + dalfox)</strong> trên trang sau đăng nhập bằng cookie phiên (tự đặt <code>security=low</code>). Chỉ host nội bộ. <strong>Mẹo:</strong> dán thẳng <em>URL trang có tham số</em> vào ô Prompt để đi thẳng (tin cậy hơn để model tự bấm menu).</div>
     <form method="POST" style="margin-top:.8rem">{% csrf_token %}
       <input type="hidden" name="action_type" value="run_auth_scan">
       <label>URL đăng nhập</label>
       <input type="text" name="login_url" value="{{ login_url }}" required>
       <label>Mục tiêu đăng nhập</label>
       <textarea name="login_goal" rows="2" required>{{ login_goal }}</textarea>
-      <label>Prompt bảo mật (agent tự điều hướng tới đây rồi quét)</label>
-      <textarea name="sec_prompt" rows="2" placeholder="Vd: Vào mục SQL Injection và kiểm tra lỗ hổng" required>{{ sec_prompt }}</textarea>
+      <label>Prompt bảo mật — hoặc dán thẳng URL trang cần quét</label>
+      <textarea name="sec_prompt" rows="2" placeholder="Vd: http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit  (hoặc: Vào mục SQL Injection)" required>{{ sec_prompt }}</textarea>
       <label class="chk"><input type="checkbox" name="confirm_authorized"> Tôi xác nhận được phép kiểm thử mục tiêu lab này.</label>
       <button type="submit" style="margin-top:.8rem"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập → Điều hướng → Quét</button>
     </form>

@@ -427,6 +427,76 @@ class LoginVerifyTests(SimpleTestCase):
         self.assertFalse(ok)
 
 
+class AuthAgentScanKaliTests(SimpleTestCase):
+    """Luồng dashboard 'quét sau đăng nhập' phải đi qua Kali, không phải scanner nội bộ."""
+
+    def test_to_kali_url_maps_loopback(self):
+        import analyzer.views as views
+        self.assertEqual(
+            views._to_kali_url("http://127.0.0.1:4280/vulnerabilities/sqli/?id=1"),
+            "http://192.168.56.1:4280/vulnerabilities/sqli/?id=1")
+
+    def test_to_kali_url_keeps_other_host(self):
+        import analyzer.views as views
+        self.assertEqual(views._to_kali_url("http://10.0.0.5:8080/x?y=1"),
+                         "http://10.0.0.5:8080/x?y=1")
+
+    def test_blocks_to_findings_maps_sqlmap(self):
+        import analyzer.views as views
+        out = views._kali_blocks_to_findings([
+            ("sqlmap", {"ok": True, "findings": [
+                {"severity": "High", "title": "SQL Injection (sqlmap xác nhận)",
+                 "description": "param id"}]}),
+            ("dalfox", {"ok": True, "findings": []})])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["cve"], "KALI-SQLMAP")
+        self.assertEqual(out[0]["severity"], "High")
+        self.assertIn("tham số hóa", out[0]["recommendation"])
+
+    def test_auth_agent_scan_calls_kali_tools(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS", "status_source": "objective"}, {"status": "PASS"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit",
+            [{"name": "PHPSESSID", "value": "s1", "domain": "127.0.0.1"}])
+        reg = mock.Mock()
+        reg.client.health.return_value = {"status": "ok"}
+        reg.call.return_value = {"ok": True, "findings": [
+            {"severity": "High", "title": "SQL Injection (sqlmap xác nhận)", "description": "id"}]}
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.kali.build_registry", return_value=reg):
+            rep = views._auth_agent_scan("http://127.0.0.1:4280/login.php", "login", "vào SQLi")
+        # Phải gọi công cụ Kali, và nhắm host Kali vào được (192.168.56.1), có cookie.
+        called = [c.args[0] for c in reg.call.call_args_list]
+        self.assertIn("sqlmap", called)
+        self.assertIn("dalfox", called)
+        for c in reg.call.call_args_list:
+            self.assertTrue(c.kwargs["url"].startswith("http://192.168.56.1:4280/"))
+            self.assertIn("PHPSESSID=s1", c.kwargs["cookie"])
+        self.assertTrue(any(f["cve"] == "KALI-SQLMAP" for f in rep["findings"]))
+        self.assertIn("CÔNG CỤ KALI", rep["ai_summary"])
+
+    def test_auth_agent_scan_falls_back_when_kali_down(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/", [])
+        reg = mock.Mock()
+        reg.client.health.return_value = {"error": "connection refused"}
+        reg.client.base_url = "http://192.168.56.10:5000"
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.kali.build_registry", return_value=reg), \
+             mock.patch("analyzer.active_scan.ActiveScanner") as AS:
+            AS.return_value.scan_page.return_value = {"ai_summary": "benign", "findings": []}
+            rep = views._auth_agent_scan("http://127.0.0.1:4280/login.php", "login", "x")
+        reg.call.assert_not_called()
+        self.assertIn("KHÔNG kết nối được Kali", rep["ai_summary"])
+
+
 class ParseCookiePairsTests(SimpleTestCase):
     def test_parses_and_strips(self):
         import analyzer.views as views

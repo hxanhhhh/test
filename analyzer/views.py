@@ -138,28 +138,109 @@ def _demo_dashboard(request, action_type):
     return render(request, 'dashboard.html', context)
 
 
+def _to_kali_url(url):
+    """Đổi host loopback (agent đăng nhập qua 127.0.0.1) sang host mà Kali vào được
+    (settings.KALI_LAB_HOST, qua socat forward). Giữ nguyên nếu đã là host khác."""
+    from urllib.parse import urlsplit, urlunsplit
+    sp = urlsplit(url)
+    if (sp.hostname or '').lower() in ('127.0.0.1', 'localhost', '::1'):
+        port = f":{sp.port}" if sp.port else ''
+        return urlunsplit((sp.scheme, f"{settings.KALI_LAB_HOST}{port}", sp.path, sp.query, ''))
+    return url
+
+
+_AUTH_REC = {
+    'sql injection': 'Dùng truy vấn tham số hóa (prepared statements), không ghép chuỗi đầu vào.',
+    'sqli': 'Dùng truy vấn tham số hóa (prepared statements), không ghép chuỗi đầu vào.',
+    'xss': 'Mã hóa đầu ra theo ngữ cảnh (HTML entity encode) và bật CSP.',
+}
+
+
+def _kali_blocks_to_findings(blocks):
+    """Chuyển finding của sqlmap/dalfox (severity/title/description) -> shape báo cáo UI."""
+    findings = []
+    for tool, res in blocks:
+        for f in (res.get('findings') or []):
+            title = str(f.get('title', tool))
+            low = title.lower()
+            rec = next((v for k, v in _AUTH_REC.items() if k in low),
+                       'Rà soát và vá theo loại lỗ hổng được phát hiện.')
+            findings.append({
+                'cve': f"KALI-{tool.upper()}",
+                'severity': f.get('severity', 'Info'),
+                'description': f"{title}. {str(f.get('description', ''))[:300]}".strip(),
+                'recommendation': rec,
+            })
+    return findings
+
+
 def _auth_agent_scan(login_url, login_goal, sec_prompt):
-    """Agent đăng nhập -> tự điều hướng theo prompt -> dò & quét trang hiện tại bằng phiên."""
+    """Agent đăng nhập -> điều hướng tới vùng cần test -> chạy CÔNG CỤ KALI THẬT
+    (sqlmap + dalfox) trên trang sau đăng nhập bằng cookie phiên. Nếu Kali offline
+    thì fallback quét benign nội bộ (ActiveScanner)."""
     from urllib.parse import urlsplit
-    from analyzer.agent_runner import FunctionalAgent
-    from analyzer.active_scan import ActiveScanner
+    from analyzer.agent_runner import FunctionalAgent, cookies_to_header
     host = urlsplit(login_url).hostname or '127.0.0.1'
     run_id = 'authagent-' + re.sub(r'[^0-9]', '', '%.3f' % time.time())[-14:]
     agent = FunctionalAgent(ollama_model=settings.OLLAMA_MODEL,
                             ollama_url=settings.OLLAMA_URL, allowed_hosts=[host])
+    # Nếu "prompt" là URL -> điều hướng THẲNG (tin cậy); nếu là mô tả -> để model tự đi.
+    p = (sec_prompt or '').strip()
+    nav_url = p if p.lower().startswith(('http://', 'https://')) else None
     try:
         login_outcome, nav_outcome, url, cookies = agent.run_auth_security(
-            run_id, login_url, login_goal, sec_prompt)
+            run_id, login_url, login_goal, sec_prompt,
+            nav_url=nav_url, set_cookies={'security': 'low'})
     except Exception as exc:
         return {'ai_summary': f'Lỗi khi đăng nhập/điều hướng bằng Agent: {exc}', 'findings': []}
     if not url:
         return {'ai_summary': f"Đăng nhập: {login_outcome.get('status')}; không lấy được URL sau điều hướng.",
                 'findings': []}
-    report = ActiveScanner(cookies=cookies).scan_page(url)
-    head = (f"Đăng nhập: {login_outcome.get('status')} | "
-            f"Điều hướng theo prompt: {nav_outcome.get('status')} | {len(cookies)} cookie phiên.\n")
-    report['ai_summary'] = head + report.get('ai_summary', '')
-    return report
+
+    login_txt = (f"Đăng nhập: {login_outcome.get('status')}"
+                 + (' (xác nhận khách quan)' if login_outcome.get('status_source') == 'objective' else '')
+                 + f" | Điều hướng: {nav_outcome.get('status')} | {len(cookies)} cookie phiên.")
+    cookie = cookies_to_header(cookies, url=login_url)
+    scan_url = _to_kali_url(url)
+
+    from analyzer.kali import build_registry
+    reg = build_registry()
+    if reg.client.health().get('error'):
+        # Kali không kết nối được -> quét benign nội bộ để vẫn có kết quả.
+        from analyzer.active_scan import ActiveScanner
+        report = ActiveScanner(cookies=cookies).scan_page(url)
+        report['ai_summary'] = (login_txt + "\n⚠️ KHÔNG kết nối được Kali ("
+                                + reg.client.base_url + ") -> dùng quét benign nội bộ.\n"
+                                + report.get('ai_summary', ''))
+        return report
+
+    blocks = []
+    for name, kw in (('sqlmap', {'cookie': cookie, 'crawl': False}),
+                     ('dalfox', {'cookie': cookie})):
+        try:
+            blocks.append((name, reg.call(name, url=scan_url, **kw)))
+        except Exception as exc:  # noqa: BLE001
+            blocks.append((name, {'ok': False, 'findings': [], 'error': str(exc)}))
+
+    findings = _kali_blocks_to_findings(blocks)
+    if not findings:
+        findings = [{'cve': 'KALI-CLEAN', 'severity': 'Low',
+                     'description': 'Đã chạy sqlmap + dalfox qua Kali trên trang sau đăng nhập, '
+                                    'chưa xác nhận SQLi/XSS. Có thể trang chưa đúng vị trí có tham số, '
+                                    'hoặc chưa ở mức bảo mật dễ khai thác.',
+                     'recommendation': 'Nhập đúng URL trang có tham số vào ô prompt; với DVWA đặt Security=low.'}]
+    def _tool_state(r):
+        if r.get('error'):
+            return f"lỗi ({str(r.get('error'))[:60]})"
+        if r.get('ok'):
+            return "OK (có xác nhận)"
+        if r.get('findings'):
+            return "đã chạy, không xác nhận lỗ hổng"
+        return "đã chạy"
+    tool_line = " ; ".join(f"{n}: {_tool_state(r)}" for n, r in blocks)
+    ai_summary = (login_txt + "\n✅ Đã chạy CÔNG CỤ KALI trên trang sau đăng nhập: "
+                  + scan_url + "\n- " + tool_line)
+    return {'ai_summary': ai_summary, 'findings': findings}
 
 
 def _run_agent(target_url, goal):
