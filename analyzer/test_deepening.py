@@ -237,6 +237,278 @@ class CrawlerUrlTests(SimpleTestCase):
         self.assertIn("-jc", client.last_cmd)
 
 
+class JsMinerTests(SimpleTestCase):
+    def _reg(self, stdout=""):
+        from analyzer.kali.web_crawling_content.jsminer import register
+        client = FakeClient(stdout=stdout)
+        return client, _reg_with(register, client)
+
+    def test_command_fetches_js_and_greps_endpoints(self):
+        client, reg = self._reg()
+        reg.call("jsminer", url="http://127.0.0.1:3000")
+        cmd = client.last_cmd
+        self.assertIn(".js", cmd)          # lọc file .js
+        self.assertIn("/rest", cmd)        # regex endpoint
+        self.assertIn("grep -hoE", cmd)
+
+    def test_returns_param_urls_same_host(self):
+        # Mô phỏng stdout (đã ghép base_url) do shell sinh ra.
+        stdout = ("http://127.0.0.1:3000/rest/products/search?q=test\n"
+                  "http://127.0.0.1:3000/api/Challenges/?key=test\n"
+                  "http://evil.com/rest/x?y=test")
+        client, reg = self._reg(stdout=stdout)
+        res = reg.call("jsminer", url="http://127.0.0.1:3000")
+        self.assertIn("http://127.0.0.1:3000/rest/products/search?q=test", res["urls"])
+        self.assertNotIn("http://evil.com/rest/x?y=test", res["urls"])  # khác host -> loại
+
+    def test_public_host_blocked(self):
+        _, reg = self._reg()
+        res = reg.call("jsminer", url="http://8.8.8.8/")
+        self.assertEqual(res["findings"][0]["title"], "Ngoài phạm vi lab")
+
+
+class ExploitLoadTests(SimpleTestCase):
+    def test_sqlmap_single_thread(self):
+        from analyzer.kali.exploitation_frameworks.sqlmap import register
+        client = FakeClient()
+        reg = _reg_with(register, client)
+        reg.call("sqlmap", url="http://127.0.0.1/s?q=1")
+        self.assertIn("--threads 1", client.last_cmd)
+        self.assertNotIn("--threads 4", client.last_cmd)
+
+    def test_dalfox_low_worker(self):
+        from analyzer.kali.vuln_scanners.dalfox import register
+        client = FakeClient()
+        reg = _reg_with(register, client)
+        reg.call("dalfox", url="http://127.0.0.1/s?q=1")
+        self.assertIn("--worker 5", client.last_cmd)
+        self.assertNotIn("--worker 20", client.last_cmd)
+
+    def test_http_status_and_alive(self):
+        from analyzer.kali.orchestrator import _http_status, _alive
+        self.assertEqual(_http_status(FakeClient(stdout="200"), "http://127.0.0.1/"), 200)
+        self.assertEqual(_http_status(FakeClient(stdout="000"), "http://127.0.0.1/"), 0)
+        self.assertTrue(_alive(FakeClient(stdout="200"), "http://127.0.0.1/"))
+        self.assertFalse(_alive(FakeClient(stdout="000"), "http://127.0.0.1/"))
+
+
+class AuthCookieTests(SimpleTestCase):
+    def test_cookies_to_header_basic_and_dedup(self):
+        from analyzer.agent_runner import cookies_to_header
+        s = cookies_to_header([
+            {"name": "PHPSESSID", "value": "abc", "domain": "127.0.0.1"},
+            {"name": "security", "value": "low", "domain": "127.0.0.1"},
+            {"name": "PHPSESSID", "value": "xyz", "domain": "127.0.0.1"},
+        ])
+        self.assertIn("security=low", s)
+        self.assertIn("PHPSESSID=xyz", s)   # cookie sau thắng
+        self.assertNotIn("abc", s)
+
+    def test_cookies_to_header_host_filter(self):
+        from analyzer.agent_runner import cookies_to_header
+        s = cookies_to_header([
+            {"name": "a", "value": "1", "domain": "127.0.0.1"},
+            {"name": "b", "value": "2", "domain": "evil.com"},
+        ], url="http://127.0.0.1:3000/x")
+        self.assertIn("a=1", s)
+        self.assertNotIn("b=2", s)          # khác host -> loại
+
+    def test_cookies_to_header_skips_empty_name(self):
+        from analyzer.agent_runner import cookies_to_header
+        self.assertEqual(cookies_to_header([{"name": "", "value": "x"}]), "")
+
+
+class AuthPentestGlueTests(SimpleTestCase):
+    def test_auth_pentest_builds_cookie_and_calls_pipeline(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "PASS"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/",
+            [{"name": "PHPSESSID", "value": "s1", "domain": "127.0.0.1"},
+             {"name": "security", "value": "low", "domain": "127.0.0.1"}])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}) as m:
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="login admin/password", sec_prompt="vào mục SQL Injection",
+                target="127.0.0.1", url=None, mode="pipeline")
+        args, _ = m.call_args
+        # args: (project, target, scan_url, cookie, mode)
+        self.assertEqual(args[2], "http://127.0.0.1:4280/vulnerabilities/sqli/")  # scan_url = auth_url
+        self.assertIn("PHPSESSID=s1", args[3])
+        self.assertIn("security=low", args[3])
+        self.assertEqual(payload["auth"]["login_status"], "PASS")
+        self.assertEqual(payload["auth"]["cookies"], 2)
+
+    def test_auth_pentest_prefers_explicit_url(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"}, "http://127.0.0.1:4280/home", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}) as m:
+            views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y",
+                target="127.0.0.1", url="http://127.0.0.1:4280/vulnerabilities/sqli/",
+                mode="pipeline")
+        args, _ = m.call_args
+        self.assertEqual(args[2], "http://127.0.0.1:4280/vulnerabilities/sqli/")  # URL chỉ định thắng
+
+    def test_auth_pentest_maps_nav_url_to_login_host_and_sets_sec_cookie(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "PASS"}, "http://127.0.0.1:4280/x", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}):
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y", target="192.168.56.1",
+                # Trang quét nằm trên host Kali, nhưng agent phải mở trên host đăng nhập:
+                url="http://192.168.56.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit",
+                mode="pipeline", sec_cookie="security=low")
+        _, kw = agent.run_auth_security.call_args
+        self.assertEqual(kw["nav_url"],
+                         "http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit")
+        self.assertEqual(kw["set_cookies"], {"security": "low"})
+        # nav=PASS trên trang gated -> coi là đã xác thực dù self-verdict login=PASS/FAIL.
+        self.assertTrue(payload["auth"]["authenticated"])
+
+    def test_authenticated_false_when_nav_fail(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"}, "http://127.0.0.1:4280/login.php", [])
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.views._run_and_save", return_value={"ok": True}):
+            payload = views._run_auth_pentest(
+                project=None, login_url="http://127.0.0.1:4280/login.php",
+                login_goal="x", sec_prompt="y", target="192.168.56.1",
+                url="http://192.168.56.1:4280/vulnerabilities/sqli/", mode="pipeline")
+        self.assertFalse(payload["auth"]["authenticated"])
+
+
+class LoginVerifyTests(SimpleTestCase):
+    """_login_ok: kiểm chứng khách quan đã đăng nhập (độc lập self-verdict model)."""
+
+    def _run(self, cur_url, body="", title=""):
+        import asyncio
+        from unittest import mock
+        import analyzer.agent_runner as ar
+        agent = ar.FunctionalAgent(ollama_model="m", ollama_url="u", allowed_hosts=["127.0.0.1"])
+
+        async def cur(_s): return {"ok": True, "data": {"url": cur_url}}
+        async def gtext(_s, _r=""): return {"ok": True, "data": {"text": body}}
+        async def insp(_s): return {"ok": True, "data": {"title": title}}
+        fake = mock.Mock()
+        fake.get_current_url = cur; fake.get_text = gtext; fake.inspect_page = insp
+        with mock.patch.object(ar, "tools", fake):
+            return asyncio.run(agent._login_ok(object(), "http://127.0.0.1:4280/login.php"))
+
+    def test_left_login_page(self):
+        ok, why = self._run("http://127.0.0.1:4280/index.php")
+        self.assertTrue(ok)
+        self.assertIn("rời trang", why)
+
+    def test_auth_hint_in_body_even_if_same_url(self):
+        ok, why = self._run("http://127.0.0.1:4280/login.php", body="... Logout ...")
+        self.assertTrue(ok)
+        self.assertIn("logout", why.lower())
+
+    def test_still_on_login_no_hint(self):
+        ok, why = self._run("http://127.0.0.1:4280/login.php",
+                            body="Username Password Login failed")
+        self.assertFalse(ok)
+
+
+class AuthAgentScanKaliTests(SimpleTestCase):
+    """Luồng dashboard 'quét sau đăng nhập' phải đi qua Kali, không phải scanner nội bộ."""
+
+    def test_to_kali_url_maps_loopback(self):
+        import analyzer.views as views
+        self.assertEqual(
+            views._to_kali_url("http://127.0.0.1:4280/vulnerabilities/sqli/?id=1"),
+            "http://192.168.56.1:4280/vulnerabilities/sqli/?id=1")
+
+    def test_to_kali_url_keeps_other_host(self):
+        import analyzer.views as views
+        self.assertEqual(views._to_kali_url("http://10.0.0.5:8080/x?y=1"),
+                         "http://10.0.0.5:8080/x?y=1")
+
+    def test_blocks_to_findings_maps_sqlmap(self):
+        import analyzer.views as views
+        out = views._kali_blocks_to_findings([
+            ("sqlmap", {"ok": True, "findings": [
+                {"severity": "High", "title": "SQL Injection (sqlmap xác nhận)",
+                 "description": "param id"}]}),
+            ("dalfox", {"ok": True, "findings": []})])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["cve"], "KALI-SQLMAP")
+        self.assertEqual(out[0]["severity"], "High")
+        self.assertIn("tham số hóa", out[0]["recommendation"])
+
+    def test_auth_agent_scan_calls_kali_tools(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS", "status_source": "objective"}, {"status": "PASS"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit",
+            [{"name": "PHPSESSID", "value": "s1", "domain": "127.0.0.1"}])
+        reg = mock.Mock()
+        reg.client.health.return_value = {"status": "ok"}
+        reg.call.return_value = {"ok": True, "findings": [
+            {"severity": "High", "title": "SQL Injection (sqlmap xác nhận)", "description": "id"}]}
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.kali.build_registry", return_value=reg):
+            rep = views._auth_agent_scan("http://127.0.0.1:4280/login.php", "login", "vào SQLi")
+        # Phải gọi công cụ Kali, và nhắm host Kali vào được (192.168.56.1), có cookie.
+        called = [c.args[0] for c in reg.call.call_args_list]
+        self.assertIn("sqlmap", called)
+        self.assertIn("dalfox", called)
+        for c in reg.call.call_args_list:
+            self.assertTrue(c.kwargs["url"].startswith("http://192.168.56.1:4280/"))
+            self.assertIn("PHPSESSID=s1", c.kwargs["cookie"])
+        self.assertTrue(any(f["cve"] == "KALI-SQLMAP" for f in rep["findings"]))
+        self.assertIn("CÔNG CỤ KALI", rep["ai_summary"])
+
+    def test_auth_agent_scan_falls_back_when_kali_down(self):
+        from unittest import mock
+        import analyzer.views as views
+        agent = mock.Mock()
+        agent.run_auth_security.return_value = (
+            {"status": "PASS"}, {"status": "FAIL"},
+            "http://127.0.0.1:4280/vulnerabilities/sqli/", [])
+        reg = mock.Mock()
+        reg.client.health.return_value = {"error": "connection refused"}
+        reg.client.base_url = "http://192.168.56.10:5000"
+        with mock.patch("analyzer.agent_runner.FunctionalAgent", return_value=agent), \
+             mock.patch("analyzer.kali.build_registry", return_value=reg), \
+             mock.patch("analyzer.active_scan.ActiveScanner") as AS:
+            AS.return_value.scan_page.return_value = {"ai_summary": "benign", "findings": []}
+            rep = views._auth_agent_scan("http://127.0.0.1:4280/login.php", "login", "x")
+        reg.call.assert_not_called()
+        self.assertIn("KHÔNG kết nối được Kali", rep["ai_summary"])
+
+
+class ParseCookiePairsTests(SimpleTestCase):
+    def test_parses_and_strips(self):
+        import analyzer.views as views
+        self.assertEqual(views._parse_cookie_pairs("security=low; PHPSESSID=abc"),
+                         {"security": "low", "PHPSESSID": "abc"})
+
+    def test_empty_and_malformed(self):
+        import analyzer.views as views
+        self.assertEqual(views._parse_cookie_pairs(""), {})
+        self.assertEqual(views._parse_cookie_pairs("novalue; =bad; ok=1"), {"ok": "1"})
+
+
 class NvdParseRangeTests(SimpleTestCase):
     def test_parse_extracts_version_range(self):
         item = {"cve": {"id": "CVE-2024-6387",

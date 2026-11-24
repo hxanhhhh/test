@@ -12,11 +12,33 @@ import asyncio
 import json
 import re
 import time
+from urllib.parse import urlsplit
 
 import requests
 
 from browser_tools import tools
 from browser_tools.session import BrowserSession
+
+
+def cookies_to_header(cookies, url=None):
+    """Chuyển danh sách cookie Playwright [{name,value,domain,path}] thành chuỗi
+    header 'name=value; name2=value2' để truyền cho sqlmap/dalfox (--cookie).
+
+    url != None: chỉ giữ cookie khớp host (so trùng domain, bỏ dấu '.' đầu) để
+    không rò cookie sang mục tiêu khác. Trùng tên -> cái sau thắng.
+    """
+    host = (urlsplit(url).hostname or "") if url else ""
+    pairs = {}
+    for c in cookies or []:
+        name = (c.get("name") or "").strip()
+        if not name:
+            continue
+        if host:
+            dom = (c.get("domain") or "").lstrip(".").lower()
+            if dom and not (host == dom or host.endswith("." + dom)):
+                continue
+        pairs[name] = c.get("value", "")
+    return "; ".join(f"{k}={v}" for k, v in pairs.items())
 
 
 SYSTEM_RULES = (
@@ -82,6 +104,11 @@ class FunctionalAgent:
 
     INTERACTIVE_ROLES = {"textbox", "searchbox", "button", "link",
                          "combobox", "checkbox", "radio"}
+
+    # Dấu hiệu KHÁCH QUAN cho biết đã đăng nhập (dùng để sửa self-verdict model hay sai).
+    AUTH_HINTS = ("logout", "log out", "sign out", "signout", "log off",
+                  "đăng xuất", "dang xuat", "thoát", "welcome", "dashboard",
+                  "my account", "signed in", "đăng nhập thành công")
 
     @staticmethod
     def _extract_success(goal):
@@ -369,17 +396,97 @@ class FunctionalAgent:
                 return outcome, cookies
         return asyncio.run(_main())
 
-    def run_auth_security(self, run_id, login_url, login_goal, nav_goal):
+    async def _login_ok(self, session, login_url):
+        """Kiểm chứng KHÁCH QUAN đã đăng nhập, độc lập với self-verdict của model 7B:
+        (a) đã RỜI trang đăng nhập, hoặc (b) trang có dấu hiệu đã đăng nhập
+        (Logout/Welcome/Đăng xuất...). Dùng để nâng login FAIL (chấm nhầm) -> PASS."""
+        cur = await tools.get_current_url(session)
+        url = ((cur.get("data") or {}).get("url") or "") if cur.get("ok") else ""
+        login_page = (urlsplit(login_url).path.rsplit("/", 1)[-1] or "").lower()
+        cur_page = urlsplit(url).path.rsplit("/", 1)[-1].lower()
+        left_login = bool(url) and bool(login_page) and login_page not in url.lower()
+        body = ""
+        gt = await tools.get_text(session, "")
+        if gt.get("ok"):
+            body = str((gt.get("data") or {}).get("text", "")).lower()
+        insp = await tools.inspect_page(session)
+        title = str((insp.get("data") or {}).get("title", "")).lower() if insp.get("ok") else ""
+        hay = title + "\n" + body
+        hint = next((h for h in self.AUTH_HINTS if h in hay), None)
+        ok = left_login or bool(hint)
+        why = []
+        if left_login:
+            why.append(f"đã rời trang đăng nhập (ở {cur_page or url})")
+        if hint:
+            why.append(f"thấy dấu hiệu đăng nhập '{hint}'")
+        return ok, (" & ".join(why) or "chưa thấy dấu hiệu đã đăng nhập")
+
+    async def _deterministic_nav(self, session, nav_url, login_url):
+        """PHA 2 tin cậy: điều hướng THẲNG tới trang mục tiêu thay vì để model tự
+        bấm menu. Nếu phiên chưa thực sự đăng nhập, app sẽ đẩy về trang login ->
+        phát hiện được và báo FAIL rõ ràng (thay vì 'kẹt ở trang login' âm thầm).
+        """
+        nav = await tools.navigate(session, nav_url)
+        cur = await tools.get_current_url(session)
+        final_url = ((cur.get("data") or {}).get("url") or "") if cur.get("ok") else ""
+        login_page = (urlsplit(login_url).path.rsplit("/", 1)[-1] or "").lower()
+        bounced = bool(login_page) and login_page in final_url.lower()
+        want_path = urlsplit(nav_url).path.rstrip("/").lower()
+        got_path = urlsplit(final_url).path.rstrip("/").lower()
+        reached = (want_path in got_path) if want_path else bool(final_url)
+        ok = bool(nav.get("ok")) and reached and not bounced
+        if bounced:
+            reason = "Bị đẩy về trang đăng nhập -> phiên CHƯA xác thực"
+        elif not reached:
+            reason = f"Không tới được trang mục tiêu (đang ở {final_url})"
+        else:
+            reason = "Điều hướng thẳng tới trang mục tiêu bằng phiên đã đăng nhập"
+        goal = f"mở thẳng {nav_url}"
+        step = self._mk(1, "navigate", nav_url, goal, nav, None,
+                        reason=reason, step_status="PASS" if ok else "FAIL")
+        return {"status": "PASS" if ok else "FAIL", "goal": goal, "results": [step]}
+
+    def run_auth_security(self, run_id, login_url, login_goal, nav_goal,
+                          nav_url=None, set_cookies=None):
         """Hai pha trong CÙNG một phiên trình duyệt:
         1) đăng nhập theo login_goal;
-        2) tự điều hướng theo nav_goal (prompt bảo mật, vd 'vào mục SQL Injection').
+        2) điều hướng sang trang cần quét.
+           - Nếu có `nav_url`: đi THẲNG tới đó (tin cậy, không phụ thuộc model bấm menu).
+           - Nếu không: để model tự điều hướng theo nav_goal.
+        `set_cookies` (vd {"security": "low"}) được đặt lên phiên ĐÃ đăng nhập trước
+        khi điều hướng — cần cho DVWA vì mặc định security=impossible thì không dính lỗi.
         Trả: (login_outcome, nav_outcome, url_hiện_tại, cookies) để quét tiếp.
         """
         async def _main():
             async with BrowserSession(run_id, self.allowed_hosts,
                                       timeout_ms=self.timeout_ms) as session:
                 login_outcome = await self._loop(session, login_url, login_goal)
-                nav_outcome = await self._loop(session, None, nav_goal, initial_navigate=False)
+                # Sửa self-verdict: model 7B hay chấm FAIL nhầm dù đã đăng nhập. Nếu có
+                # bằng chứng khách quan (rời trang login / thấy Logout...) thì nâng PASS.
+                try:
+                    verified, why = await self._login_ok(session, login_url)
+                except Exception:
+                    verified, why = False, "không kiểm chứng được"
+                login_outcome["verified_login"] = verified
+                login_outcome["verify_note"] = why
+                if verified and login_outcome.get("status") != "PASS":
+                    login_outcome["status"] = "PASS"
+                    login_outcome["status_source"] = "objective"  # nâng từ self-verdict
+                # Đặt cookie bảo mật (vd DVWA security=low) lên phiên đã đăng nhập.
+                if set_cookies and session._context is not None:
+                    sp = urlsplit(login_url)
+                    origin = f"{sp.scheme}://{sp.netloc}"
+                    try:
+                        await session._context.add_cookies([
+                            {"name": str(k), "value": str(v), "url": origin}
+                            for k, v in set_cookies.items()
+                        ])
+                    except Exception:
+                        pass
+                if nav_url:
+                    nav_outcome = await self._deterministic_nav(session, nav_url, login_url)
+                else:
+                    nav_outcome = await self._loop(session, None, nav_goal, initial_navigate=False)
                 cur = await tools.get_current_url(session)
                 url = (cur.get("data") or {}).get("url") if cur.get("ok") else None
                 cookies = []

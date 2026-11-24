@@ -1,105 +1,203 @@
 {% extends 'base.html' %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-<h1>{{ project.name }}</h1><p>{{ project.target_url }}</p><p class="text">{{ project.description }}</p>
-<h2>Phạm vi cho phép</h2><ul>{% for host in project.get_allowed_hosts %}<li>{{ host }}</li>{% empty %}<li>Chưa khai báo.</li>{% endfor %}</ul>
-<nav class="tabs" aria-label="Loại kiểm thử"><a class="{% if tab == 'functional' %}active{% endif %}" href="?tab=functional">Functional</a><a class="{% if tab == 'security' %}active{% endif %}" href="?tab=security">Security</a></nav>
-{% if tab == 'functional' %}
-<section><h2>Functional</h2>
-{% for case in test_cases %}<article><h3>{{ case.name }}</h3><p>Nguồn: {{ case.get_source_display }} · Đã duyệt: {{ case.approved|yesno:'Có,Không' }}</p><ol>{% for step in case.steps %}<li>{{ step.action }} — {{ step.expected }}</li>{% endfor %}</ol><p>{{ case.expected_result }}</p></article>{% empty %}<p>Chưa có test case</p>{% endfor %}
+
+<section>
+  <div style="display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px">
+      <h1><i class="bi bi-folder2-open" style="color:var(--brand)"></i> {{ project.name }}</h1>
+      <p class="muted" style="margin:.1rem 0"><i class="bi bi-globe2"></i> {{ project.target_url }}</p>
+      {% if project.description %}<p class="text" style="margin:.5rem 0 0">{{ project.description }}</p>{% endif %}
+    </div>
+    <div style="min-width:200px">
+      <div class="muted" style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:.3rem">Phạm vi cho phép</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+        {% for host in project.get_allowed_hosts %}<code>{{ host }}</code>{% empty %}<span class="muted">Chưa khai báo.</span>{% endfor %}
+      </div>
+    </div>
+  </div>
 </section>
+
+<nav class="tabs" aria-label="Loại kiểm thử">
+  <a class="{% if tab == 'functional' %}active{% endif %}" href="?tab=functional"><i class="bi bi-window-stack"></i> Functional</a>
+  <a class="{% if tab == 'security' %}active{% endif %}" href="?tab=security"><i class="bi bi-shield-exclamation"></i> Security</a>
+</nav>
+
+{% if tab == 'functional' %}
+<section>
+  <h2><i class="bi bi-window-stack" style="color:var(--brand)"></i> Kiểm thử chức năng</h2>
+  {% for case in test_cases %}
+  <article>
+    <h4>{{ case.name }}</h4>
+    <p class="muted" style="margin:.1rem 0 .6rem">Nguồn: {{ case.get_source_display }} · Đã duyệt:
+      {% if case.approved %}<span class="step-ok">Có</span>{% else %}<span class="step-bad">Không</span>{% endif %}</p>
+    <ol style="margin:.2rem 0 .5rem;padding-left:1.2rem">{% for step in case.steps %}<li>{{ step.action }} — <span class="muted">{{ step.expected }}</span></li>{% endfor %}</ol>
+    <p style="margin:0">{{ case.expected_result }}</p>
+  </article>
+  {% empty %}<p class="muted">Chưa có test case.</p>{% endfor %}
+</section>
+
 {% else %}
 <section>
-<h2>Security — Kiểm thử qua Kali</h2>
-<p class="text">Máy Kali: <span id="kali-badge" class="badge badge-wait">đang kiểm tra…</span>
-  <small id="kali-url"></small></p>
+  <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.3rem">
+    <h2 style="margin:0"><i class="bi bi-hdd-network" style="color:var(--brand)"></i> Kiểm thử bảo mật qua Kali</h2>
+    <span class="spacer" style="flex:1"></span>
+    <span id="kali-badge" class="badge-dot badge-wait"><i class="bi bi-hourglass-split"></i> đang kiểm tra…</span>
+    <small id="kali-url" class="muted"></small>
+  </div>
+  <p class="muted" style="margin:.2rem 0 1rem">Chuỗi tool Kali tự chọn theo dịch vụ: recon (nmap) → quét web → vuln → (nếu có tham số) sqlmap/dalfox. Dịch vụ tìm được đối chiếu CVE qua RAG. Chỉ host lab nội bộ.</p>
 
-<h3>Kiểm thử bảo mật tự động (orchestrator)</h3>
-<p class="text">Chuỗi tool Kali tự chọn theo dịch vụ: recon (nmap) → quét web → vuln → (nếu có param) sqlmap/dalfox. Dịch vụ tìm được tự đối chiếu CVE qua RAG. Chỉ host lab nội bộ.</p>
-<form id="pentest-form">{% csrf_token %}
-  <label>Mục tiêu (host lab):</label>
-  <input type="text" name="target" value="{{ project.target_url }}" placeholder="127.0.0.1" required>
-  <label>URL cụ thể — kèm <code>?param</code> để test SQLi/XSS (tùy chọn):</label>
-  <input type="text" name="url" placeholder="http://127.0.0.1/dvwa/vulnerabilities/sqli/?id=1&Submit=Submit">
-  <label>Cookie phiên — cho sqlmap sau đăng nhập (tùy chọn):</label>
-  <input type="text" name="cookie" placeholder="PHPSESSID=...; security=low">
-  <label>Chế độ:</label>
-  <select name="mode">
-    <option value="pipeline">Pipeline cố định (ổn định — khuyên demo)</option>
-    <option value="agent">Agent LLM tự chọn tool</option>
-  </select>
-  <button type="submit" id="pentest-btn">Chạy kiểm thử Kali</button>
-</form>
-<div id="pentest-result" class="text"></div>
+  <form id="pentest-form">{% csrf_token %}
+    <div class="grid2">
+      <div>
+        <label>Mục tiêu (host lab)</label>
+        <input type="text" name="target" value="{{ project.target_url }}" placeholder="127.0.0.1" required>
+      </div>
+      <div>
+        <label>Chế độ</label>
+        <select name="mode">
+          <option value="pipeline">Pipeline cố định (ổn định — khuyên demo)</option>
+          <option value="agent">Agent LLM tự chọn tool</option>
+        </select>
+      </div>
+    </div>
+    <label>URL cụ thể — kèm <code>?param</code> để test SQLi/XSS <span class="muted">(tùy chọn)</span></label>
+    <input type="text" name="url" placeholder="http://127.0.0.1/dvwa/vulnerabilities/sqli/?id=1&Submit=Submit">
+    <label>Cookie phiên — cho sqlmap sau đăng nhập <span class="muted">(tùy chọn)</span></label>
+    <input type="text" name="cookie" placeholder="PHPSESSID=...; security=low">
 
-<h3>Các lần quét</h3>
-<ul>{% for scan in scans %}<li><a href="{% url 'scan_detail' scan.pk %}">Scan #{{ scan.pk }} — {{ scan.target }}</a> · {{ scan.get_status_display }} · {{ scan.scan_method }}</li>{% empty %}<li>Chưa có lần quét.</li>{% endfor %}</ul>
+    <details class="auth-box">
+      <summary><i class="bi bi-robot"></i> Để Agent tự đăng nhập lấy cookie <span class="muted">(thay cho cookie thủ công)</span></summary>
+      <div class="auth-body">
+        <div class="grid2">
+          <div>
+            <label>URL trang đăng nhập</label>
+            <input type="text" name="login_url" placeholder="http://127.0.0.1:4280/login.php">
+          </div>
+          <div>
+            <label>Cookie bảo mật đặt sẵn sau đăng nhập <span class="muted">(DVWA)</span></label>
+            <input type="text" name="sec_cookie" value="security=low" placeholder="security=low">
+          </div>
+        </div>
+        <label>Mục tiêu đăng nhập <span class="muted">(ngôn ngữ tự nhiên)</span></label>
+        <input type="text" name="login_goal" placeholder="Điền admin vào Username, password vào Password, bấm Login; thành công nếu có 'Logout'">
+        <label>Điều hướng sau đăng nhập <span class="muted">(chỉ dùng khi KHÔNG điền "URL cụ thể" ở trên)</span></label>
+        <input type="text" name="sec_prompt" placeholder="Vào mục SQL Injection">
+        <label class="chk"><input type="checkbox" name="confirm_authorized"> Tôi xác nhận được phép kiểm thử mục tiêu lab này.</label>
+        <p class="hint"><i class="bi bi-info-circle"></i> Nếu điền "URL cụ thể", Agent đi <strong>thẳng</strong> tới trang đó bằng phiên đã đăng nhập (tin cậy hơn để model tự bấm menu) và đặt sẵn cookie bảo mật, rồi feed cookie vào sqlmap/dalfox để quét vùng sau xác thực.</p>
+      </div>
+    </details>
+
+    <button type="submit" id="pentest-btn" style="margin-top:1rem"><i class="bi bi-lightning-charge-fill"></i> Chạy kiểm thử Kali</button>
+  </form>
+
+  <div id="pentest-result"></div>
+</section>
+
+<section>
+  <h3 style="margin-top:0"><i class="bi bi-clock-history" style="color:var(--brand)"></i> Các lần quét</h3>
+  <div class="scan-list">
+    {% for scan in scans %}
+    <a class="scan-row" href="{% url 'scan_detail' scan.pk %}">
+      <span class="scan-id">#{{ scan.pk }}</span>
+      <span class="scan-target">{{ scan.target }}</span>
+      <span class="muted">{{ scan.get_status_display }} · {{ scan.scan_method }}</span>
+      <i class="bi bi-chevron-right muted"></i>
+    </a>
+    {% empty %}<p class="muted" style="margin:0">Chưa có lần quét.</p>{% endfor %}
+  </div>
 </section>
 
 <style>
-.badge{padding:2px 8px;border-radius:10px;font-size:.85em;color:#fff}
-.badge-wait{background:#999}.badge-on{background:#2e7d32}.badge-off{background:#c62828}
-.sev{display:inline-block;min-width:54px;padding:1px 6px;border-radius:6px;color:#fff;font-size:.8em;text-align:center}
-.sev-Critical{background:#6a1b9a}.sev-High{background:#c62828}.sev-Medium{background:#ef6c00}.sev-Low{background:#2e7d32}.sev-Info{background:#546e7a}
-#pentest-result table{border-collapse:collapse;width:100%;margin-top:8px}
-#pentest-result th,#pentest-result td{border:1px solid #ccc;padding:4px 8px;text-align:left;vertical-align:top;font-size:.9em}
-.step-ok{color:#2e7d32;font-weight:bold}.step-bad{color:#c62828;font-weight:bold}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.auth-box{margin-top:1rem;border:1px solid var(--line);border-radius:12px;background:rgba(10,17,32,.55);overflow:hidden}
+.auth-box>summary{cursor:pointer;font-weight:600;padding:.8rem 1rem;list-style:none;color:#b9c7dc}
+.auth-box>summary::-webkit-details-marker{display:none}
+.auth-box>summary i{color:var(--brand)}
+.auth-box[open]>summary{border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(34,211,238,.1),transparent);color:var(--brand)}
+.auth-body{padding:.3rem 1rem 1rem}
+.auth-box .hint{font-size:.85rem;color:var(--muted);margin:.7rem 0 0;
+  background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);padding:.65rem .85rem;border-radius:9px}
+.auth-info{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);border-left:3px solid var(--ok);
+  padding:.7rem 1rem;border-radius:10px;margin:.3rem 0 .8rem;font-size:.92rem}
+.auth-info.warn{background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.35);border-left-color:var(--warn)}
+#pentest-result{margin-top:1.2rem}
+#pentest-result table{margin-top:.6rem;font-size:.9rem}
+.sumbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.5rem 0}
 </style>
 <script>
 (function(){
-  var badge=document.getElementById('kali-badge'), url=document.getElementById('kali-url');
+  var badge=document.getElementById('kali-badge'), kurl=document.getElementById('kali-url');
   fetch("{% url 'kali_status' %}").then(function(r){return r.json();}).then(function(d){
-    if(d.ok){badge.textContent='online';badge.className='badge badge-on';}
-    else{badge.textContent='offline';badge.className='badge badge-off';}
-    url.textContent=' ('+(d.url||'')+')';
-  }).catch(function(){badge.textContent='offline';badge.className='badge badge-off';});
+    if(d.ok){badge.innerHTML='<i class="bi bi-check-circle-fill"></i> online';badge.className='badge-dot badge-on';}
+    else{badge.innerHTML='<i class="bi bi-x-circle-fill"></i> offline';badge.className='badge-dot badge-off';}
+    kurl.textContent=' ('+(d.url||'')+')';
+  }).catch(function(){badge.innerHTML='<i class="bi bi-x-circle-fill"></i> offline';badge.className='badge-dot badge-off';});
 
   var form=document.getElementById('pentest-form'),
       out=document.getElementById('pentest-result'),
       btn=document.getElementById('pentest-btn');
   var csrf=form.querySelector('[name=csrfmiddlewaretoken]').value;
+  function esc(s){return String(s==null?'':s).replace(/</g,'&lt;');}
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    btn.disabled=true; var old=btn.textContent; btn.textContent='Đang chạy…';
-    out.innerHTML='<p>Đang chạy chuỗi tool trên Kali, có thể vài phút…</p>';
+    btn.disabled=true; var old=btn.innerHTML; btn.innerHTML='<i class="bi bi-arrow-repeat"></i> Đang chạy…';
+    out.innerHTML='<div class="auth-info"><i class="bi bi-hourglass-split"></i> Đang chạy chuỗi tool trên Kali, có thể vài phút…</div>';
     fetch("{% url 'project_pentest' project.pk %}",{method:'POST',
       headers:{'X-CSRFToken':csrf},body:new FormData(form)})
     .then(function(r){return r.json();})
     .then(function(d){
-      btn.disabled=false; btn.textContent=old;
-      if(!d.ok && d.error){out.innerHTML='<p class="step-bad">'+d.error+'</p>';return;}
+      btn.disabled=false; btn.innerHTML=old;
+      if(!d.ok && d.error){out.innerHTML='<div class="auth-info warn"><strong class="step-bad">Lỗi:</strong> '+esc(d.error)+'</div>';return;}
       var s=d.summary||{};
-      var html='<h4>Kết quả ('+(d.mode||'')+') — '+(d.target||'')+'</h4>';
-      html+='<p>Tool chạy: '+s.tools_run+' · Phát hiện: '+s.total+' &nbsp; '
-          +'<span class="sev sev-Critical">C '+s.Critical+'</span> '
-          +'<span class="sev sev-High">H '+s.High+'</span> '
-          +'<span class="sev sev-Medium">M '+s.Medium+'</span> '
-          +'<span class="sev sev-Low">L '+s.Low+'</span> '
-          +'<span class="sev sev-Info">I '+s.Info+'</span></p>';
+      var html='<h4><i class="bi bi-clipboard-data"></i> Kết quả ('+esc(d.mode)+') — '+esc(d.target)+'</h4>';
+      if(d.auth){var a=d.auth;
+        var cls=a.authenticated?'auth-info':'auth-info warn';
+        var head=a.authenticated?'<i class="bi bi-shield-lock-fill"></i> ĐÃ xác thực (vào được vùng gated)'
+                                :'<i class="bi bi-shield-exclamation"></i> CHƯA chắc đã xác thực';
+        html+='<div class="'+cls+'"><strong>'+head+'</strong>'
+            +'<div style="margin-top:.35rem;font-size:.88rem">'
+            +'Agent login: <strong>'+esc(a.login_status)+'</strong>'
+            +(a.login_by_objective?' <span class="muted">(xác nhận khách quan)</span>':'')
+            +(a.login_note?' <span class="muted" title="'+esc(a.login_note)+'">ⓘ</span>':'')+' · '
+            +'Vào vùng sau đăng nhập: <strong>'+esc(a.nav_status)+'</strong> · '
+            +(a.cookies||0)+' cookie '+(a.cookie_used?'(đã dùng để quét)':'(không có)')
+            +(a.sec_cookie?' · bảo mật: <code>'+esc(a.sec_cookie)+'</code>':'')
+            +(a.scan_url?'<br><span class="muted">Quét trang: <code>'+esc(a.scan_url)+'</code></span>':'')
+            +'</div></div>';}
+      html+='<div class="sumbar"><span class="muted">Tool chạy:</span> <strong>'+esc(s.tools_run)+'</strong>'
+          +' <span class="muted">· Phát hiện:</span> <strong>'+esc(s.total)+'</strong> &nbsp;'
+          +'<span class="sev sev-Critical">C '+(s.Critical||0)+'</span>'
+          +'<span class="sev sev-High">H '+(s.High||0)+'</span>'
+          +'<span class="sev sev-Medium">M '+(s.Medium||0)+'</span>'
+          +'<span class="sev sev-Low">L '+(s.Low||0)+'</span>'
+          +'<span class="sev sev-Info">I '+(s.Info||0)+'</span></div>';
       var asf=d.attack_surface||[];
-      if(asf.length){html+='<details><summary>Bề mặt tấn công: '+asf.length+' URL có tham số (feed vào sqlmap/dalfox)</summary><ul>';
-        asf.forEach(function(u){html+='<li><code>'+u.replace(/</g,'&lt;')+'</code></li>';});html+='</ul></details>';}
-      html+='<table><tr><th>Tool</th><th>KQ</th><th>Phát hiện</th></tr>';
+      if(asf.length){html+='<details style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600"><i class="bi bi-bullseye"></i> Bề mặt tấn công: '+asf.length+' URL có tham số</summary><ul style="margin:.4rem 0">';
+        asf.forEach(function(u){html+='<li><code>'+esc(u)+'</code></li>';});html+='</ul></details>';}
+      html+='<table><tr><th>Tool</th><th style="width:70px">KQ</th><th>Phát hiện</th></tr>';
       (d.steps||[]).forEach(function(st){
         var det='';
         (st.findings||[]).forEach(function(f){
-          det+='<div><span class="sev sev-'+(f.severity||'Info')+'">'+(f.severity||'')+'</span> '
-              +'<strong>'+(f.title||'')+'</strong>: '+(f.description||'')+'</div>';
+          det+='<div style="margin:.25rem 0"><span class="sev sev-'+esc(f.severity||'Info')+'">'+esc(f.severity)+'</span> '
+              +'<strong>'+esc(f.title)+'</strong>: '+esc(f.description)+'</div>';
         });
-        html+='<tr><td>'+st.tool+'<br><small>'+(st.title||'')+'</small></td>'
-            +'<td class="'+(st.ok?'step-ok':'step-bad')+'">'+(st.ok?'OK':'--')+'</td>'
-            +'<td>'+(st.n_findings||0)+(det?'<details><summary>chi tiết</summary>'+det+'</details>':'')+'</td></tr>';
+        html+='<tr><td><strong>'+esc(st.tool)+'</strong><br><small class="muted">'+esc(st.title)+'</small></td>'
+            +'<td class="'+(st.ok?'step-ok':'step-bad')+'">'+(st.ok?'<i class="bi bi-check-lg"></i> OK':'<i class="bi bi-dash-lg"></i>')+'</td>'
+            +'<td>'+(st.n_findings||0)+(det?'<details style="margin-top:.3rem"><summary style="cursor:pointer">chi tiết</summary>'+det+'</details>':'')+'</td></tr>';
       });
       html+='</table>';
       var cv=d.cve_stats;
-      if(cv && !cv.error){html+='<p><strong>Đối chiếu CVE (RAG):</strong> '+cv.with_cve+'/'+cv.services+' dịch vụ dính CVE · '+cv.total_cve+' CVE khớp (đã lọc chống bịa).</p>';}
-      else if(cv && cv.error){html+='<p><small>Đối chiếu CVE: '+cv.error+'</small></p>';}
-      if(d.save_error){html+='<p class="step-bad">Không lưu được vào DB: '+d.save_error+'</p>';}
-      if(d.scan_url){html+='<p><a href="'+d.scan_url+'">Xem chi tiết scan #'+d.scan_id+' (đã lưu DB)</a></p>';}
+      if(cv && !cv.error){html+='<p style="margin-top:.8rem"><i class="bi bi-diagram-3" style="color:var(--brand)"></i> <strong>Đối chiếu CVE (RAG):</strong> '+cv.with_cve+'/'+cv.services+' dịch vụ dính CVE · '+cv.total_cve+' CVE khớp (đã lọc chống bịa).</p>';}
+      else if(cv && cv.error){html+='<p class="muted" style="margin-top:.8rem"><small>Đối chiếu CVE: '+esc(cv.error)+'</small></p>';}
+      if(d.save_error){html+='<div class="auth-info warn step-bad">Không lưu được vào DB: '+esc(d.save_error)+'</div>';}
+      if(d.scan_url){html+='<p style="margin-top:.8rem"><a class="btn" style="display:inline-block" href="'+d.scan_url+'"><i class="bi bi-box-arrow-up-right"></i> Xem chi tiết scan #'+esc(d.scan_id)+' (đã lưu DB)</a></p>';}
       out.innerHTML=html;
     })
-    .catch(function(err){btn.disabled=false;btn.textContent=old;
-      out.innerHTML='<p class="step-bad">Lỗi: '+err+'</p>';});
+    .catch(function(err){btn.disabled=false;btn.innerHTML=old;
+      out.innerHTML='<div class="auth-info warn step-bad">Lỗi: '+esc(err)+'</div>';});
   });
 })();
 </script>
