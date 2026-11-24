@@ -10,8 +10,10 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.utils import timezone
+from django.shortcuts import get_object_or_404, render
+from analyzer.models import TargetAsset, Service, SecurityFinding
 from django.views.decorators.http import require_POST
-
+from analyzer.cve_matcher import run_nmap_cve_pipeline
 from .models import (TestProject, FunctionalTestCase, FunctionalTestRun, TestStepResult,
                      SecurityScan, TargetAsset, Service, SecurityFinding)
 from .forms import NmapImportForm, ProjectForm
@@ -137,12 +139,35 @@ def _demo_dashboard(request, action_type):
 
     return render(request, 'dashboard.html', context)
 
+def generate_security_report(request, target_id=None):
+    if target_id:
+        asset = get_object_or_404(TargetAsset, id=target_id)
+        services = Service.objects.filter(asset=asset)
+        findings = SecurityFinding.objects.filter(asset=asset)
+    else:
+        asset = TargetAsset.objects.last()
+        services = Service.objects.all()
+        findings = SecurityFinding.objects.all()
+
+    context = {
+        'asset': asset,
+        'services': services,
+        'findings': findings,
+        'total_findings': findings.count(),
+        'high_severity_count': findings.filter(severity__iexact='High').count(),
+        'medium_severity_count': findings.filter(severity__iexact='Medium').count(),
+        'low_severity_count': findings.filter(severity__iexact='Low').count(),
+    }
+    return render(request, 'analyzer/report_template.html', context)
 
 def _auth_agent_scan(login_url, login_goal, sec_prompt):
     """Agent đăng nhập -> tự điều hướng theo prompt -> dò & quét trang hiện tại bằng phiên."""
+    import json
     from urllib.parse import urlsplit
     from analyzer.agent_runner import FunctionalAgent
-    from analyzer.active_scan import ActiveScanner
+    from analyzer.active_scan import ActiveScanner, is_lab_host
+    from scripts.auth_scan_dvwa import send_kali_command
+
     host = urlsplit(login_url).hostname or '127.0.0.1'
     run_id = 'authagent-' + re.sub(r'[^0-9]', '', '%.3f' % time.time())[-14:]
     agent = FunctionalAgent(ollama_model=settings.OLLAMA_MODEL,
@@ -155,9 +180,80 @@ def _auth_agent_scan(login_url, login_goal, sec_prompt):
     if not url:
         return {'ai_summary': f"Đăng nhập: {login_outcome.get('status')}; không lấy được URL sau điều hướng.",
                 'findings': []}
-    report = ActiveScanner(cookies=cookies).scan_page(url)
+
+    normalized_cookies = [dict(c) for c in (cookies or []) if isinstance(c, dict) and c.get("name")]
+    if is_lab_host(host):
+        has_sec = False
+        for c in normalized_cookies:
+            if str(c.get("name")).lower() == "security":
+                c["value"] = "low"
+                has_sec = True
+        if not has_sec:
+            normalized_cookies.append({
+                "name": "security",
+                "value": "low",
+                "domain": host,
+                "path": "/",
+            })
+
+    cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in normalized_cookies)
+    report = ActiveScanner(cookies=normalized_cookies, use_headless=True, run_id=run_id).scan_page(url)
+    findings = list(report.get("findings") or [])
+
+    tool_notes = []
+    if is_lab_host(host) and cookie_header:
+        parsed_u = urlsplit(url)
+        base_origin = f"{parsed_u.scheme}://{parsed_u.netloc}" if parsed_u.scheme and parsed_u.netloc else ""
+        scan_targets = []
+        if "/vulnerabilities/" in (parsed_u.path or "") and base_origin:
+            scan_targets = [
+                ("SQLMAP-SQLI", "High", f"{base_origin}/vulnerabilities/sqli/?id=1&Submit=Submit",
+                 f'sqlmap -u "{base_origin}/vulnerabilities/sqli/?id=1&Submit=Submit" --cookie="{cookie_header}" --batch --level=1 --risk=1'),
+                ("DALFOX-XSS", "High", f"{base_origin}/vulnerabilities/xss_r/?name=test",
+                 f'dalfox url "{base_origin}/vulnerabilities/xss_r/?name=test" --cookies "{cookie_header}"'),
+            ]
+        elif parsed_u.query:
+            scan_targets = [
+                ("SQLMAP-SQLI", "High", url,
+                 f'sqlmap -u "{url}" --cookie="{cookie_header}" --batch --level=1 --risk=1'),
+                ("DALFOX-XSS", "High", url,
+                 f'dalfox url "{url}" --cookies "{cookie_header}"'),
+            ]
+
+        for code, sev, t_url, cmd in scan_targets:
+            try:
+                status_code, body = send_kali_command(cmd)
+                parsed_resp = json.loads(body) if isinstance(body, str) else (body or {})
+                data_obj = parsed_resp.get("data") if isinstance(parsed_resp, dict) and isinstance(parsed_resp.get("data"), dict) else parsed_resp
+                stdout = (data_obj.get("stdout") or "") if isinstance(data_obj, dict) else ""
+                detected = (("Parameter:" in stdout or "Type:" in stdout)
+                            if code.startswith("SQLMAP")
+                            else ("[POC" in stdout or "XSS found" in stdout))
+                if detected:
+                    findings = [f for f in findings if f.get("cve") != "INFO-ACTIVE-CLEAN"]
+                    findings.append({
+                        "cve": code,
+                        "severity": sev,
+                        "description": f"Phát hiện lỗ hổng qua {code.split('-')[0].lower()} với phiên đã xác thực [endpoint: {t_url}]",
+                        "recommendation": "Sử dụng prepared statement / parameterized query và escape/sanitize output theo ngữ cảnh.",
+                    })
+                    tool_notes.append(f"{code}: DETECTED ({t_url})")
+                else:
+                    tool_notes.append(f"{code}: HTTP {status_code}, no clear finding ({t_url})")
+            except Exception as exc:
+                tool_notes.append(f"{code}: error ({exc})")
+
+    report["findings"] = findings
+    nav_status = nav_outcome.get("status")
+    if nav_status != "PASS" and url != login_url:
+        nav_label = f"{nav_status} (đã tới trang đích)"
+    else:
+        nav_label = str(nav_status)
+
+    extra_line = ("Công cụ sau đăng nhập: " + " | ".join(tool_notes) + "\n") if tool_notes else ""
     head = (f"Đăng nhập: {login_outcome.get('status')} | "
-            f"Điều hướng theo prompt: {nav_outcome.get('status')} | {len(cookies)} cookie phiên.\n")
+            f"Điều hướng theo prompt: {nav_label} | {len(normalized_cookies)} cookie phiên.\n"
+            f"{extra_line}")
     report['ai_summary'] = head + report.get('ai_summary', '')
     return report
 
@@ -248,6 +344,46 @@ def scan_analyze(request, scan_id):
         messages.success(request, 'Đánh giá rủi ro hoàn tất.')
     else:
         messages.error(request, f"Trạng thái {result['status']}: {len(result['errors'])} dịch vụ đánh giá lỗi.")
+    return redirect('scan_detail', scan_id=scan.pk)
+
+
+@require_POST
+def project_recon(request, project_id):
+    """Recon TỰ ĐỘNG: chạy nmap thật trên Kali rồi nạp dịch vụ vào DB (thay upload XML)."""
+    project = get_object_or_404(TestProject, pk=project_id)
+    target = (request.POST.get('target') or project.target_url or '').strip()
+    back = f'/projects/{project_id}/?tab=security'
+    if not target:
+        messages.error(request, 'Hãy nhập mục tiêu recon (IP/host/URL lab nội bộ).')
+        return redirect(back)
+    from io import BytesIO
+    from analyzer.kali import build_registry
+    try:
+        res = build_registry().call('nmap', target=target)
+    except Exception as exc:
+        messages.error(request, f'Không gọi được Kali: {exc}. Kiểm tra kali_server + KALI_URL.')
+        return redirect(back)
+    if res.get('findings') and res['findings'][0].get('title') == 'Ngoài phạm vi lab':
+        messages.error(request, 'Mục tiêu không phải host nội bộ (chỉ recon lab được phép).')
+        return redirect(back)
+    xml = res.get('xml') or ''
+    if '<nmaprun' not in xml:
+        messages.error(request, 'nmap qua Kali không trả kết quả. Kiểm tra kali_server đang chạy và mục tiêu đúng.')
+        return redirect(back)
+    try:
+        scan = import_nmap_file(BytesIO(xml.encode('utf-8', 'ignore')),
+                                project=project, scan_method='nmap-kali')
+    except (ValueError, ValidationError) as exc:
+        messages.error(request, f'Không phân tích được kết quả nmap: {exc}')
+        return redirect(back)
+    
+    try:
+        from analyzer.cve_matcher import run_nmap_cve_pipeline
+        run_nmap_cve_pipeline()
+    except Exception as e:
+        print(f"Lỗi chạy RAG: {e}")
+
+    messages.success(request, 'Recon tự động (nmap qua Kali) hoàn tất. Bấm "Đánh giá rủi ro bằng AI".')
     return redirect('scan_detail', scan_id=scan.pk)
 
 
