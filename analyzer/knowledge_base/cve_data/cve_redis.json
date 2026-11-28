@@ -1,0 +1,194 @@
+{
+    "keyword": "redis",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2004-0175",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Directory traversal vulnerability in scp for OpenSSH before 3.4p1 allows remote malicious servers to overwrite arbitrary files.  NOTE: this may be a rediscovery of CVE-2000-0992.",
+            "product": "openssh",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:openbsd:openssh:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-4500",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "SQL injection vulnerability in MusicBox 2.3 allows remote attackers to execute arbitrary SQL commands via the (1) show and (2) type parameter.  NOTE: the provenance of this information is unknown, although it was later rediscovered.",
+            "product": "musicbox",
+            "version": "2.3",
+            "cpe": "cpe:2.3:a:musicbox:musicbox:2.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-4702",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "SQL injection vulnerability in the favorites module in index.php in IPBProArcade 2.5.2 allows remote attackers to inject arbitrary SQL commands via the gameid parameter.  NOTE: the provenance of this information is unknown; the details are obtained solely from third party information. In addition, the demonstration code as used by third parties suggests that this might be a different type of vulnerability related to shell metacharacters.  Finally, this could be a rediscovery of CVE-2004-1430.",
+            "product": "ipbproarcade",
+            "version": "2.5.2",
+            "cpe": "cpe:2.3:a:ipbproarcade:ipbproarcade:2.5.2:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-4335",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Redis before 2.8.21 and 3.x before 3.0.2 allows remote attackers to execute arbitrary Lua bytecode via the eval command.",
+            "product": "redis",
+            "cpe": "cpe:2.3:a:redislabs:redis:*:*:*:*:*:*:*:*",
+            "version_end": "2.8.20",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2015-8080",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Integer overflow in the getnum function in lua_struct.c in Redis 2.8.x before 2.8.24 and 3.0.x before 3.0.6 allows context-dependent attackers with permission to run Lua code in a Redis session to cause a denial of service (memory corruption and application crash) or possibly bypass intended sandbox restrictions via a large number, which triggers a stack-based buffer overflow.",
+            "product": "redis",
+            "cpe": "cpe:2.3:a:redislabs:redis:*:*:*:*:*:*:*:*",
+            "version_start": "2.8.0",
+            "version_start_op": "ge",
+            "version_end": "2.8.24",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2013-7458",
+            "severity": "LOW",
+            "score": 3.3,
+            "description": "linenoise, as used in Redis before 3.2.3, uses world-readable permissions for .rediscli_history, which allows local users to obtain sensitive information by reading the file.",
+            "product": "redis",
+            "cpe": "cpe:2.3:a:redislabs:redis:*:*:*:*:*:*:*:*",
+            "version_end": "3.2.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-8339",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "A buffer overflow in Redis 3.2.x prior to 3.2.4 causes arbitrary code execution when a crafted command is sent. An out of bounds write vulnerability exists in the handling of the client-output-buffer-limit option during the CONFIG SET command for the Redis data structure store. A crafted CONFIG SET command can lead to an out of bounds write potentially resulting in code execution.",
+            "product": "redis",
+            "version": "3.2.0",
+            "cpe": "cpe:2.3:a:redislabs:redis:3.2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-5169",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "An issue was discovered in Hanwha Techwin Smart Security Manager Versions 1.5 and prior. Multiple Cross Site Request Forgery vulnerabilities have been identified. The flaws exist within the Redis and Apache Felix Gogo servers that are installed as part of this product. By issuing specific HTTP Post requests, an attacker can gain system level access to a remote shell session. Smart Security Manager Versions 1.5 and prior are affected by these vulnerabilities. These vulnerabilities can allow for remote code execution.",
+            "product": "smart_security_manager",
+            "cpe": "cpe:2.3:a:hanwha-security:smart_security_manager:*:*:*:*:*:*:*:*",
+            "version_end": "1.5",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-7969",
+            "severity": "HIGH",
+            "score": 8.8,
+            "description": "A cross-site request forgery vulnerability exists on the Secure Gateway component of Schneider Electric's PowerSCADA Anywhere v1.0 redistributed with PowerSCADA Expert v8.1 and PowerSCADA Expert v8.2 and Citect Anywhere version 1.0 for multiple state-changing requests. This type of attack requires some level of social engineering in order to get a legitimate user to click on or access a malicious link/site containing the CSRF attack.",
+            "product": "powerscada_anywhere",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:schneider-electric:powerscada_anywhere:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-7970",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "A vulnerability exists in Schneider Electric's PowerSCADA Anywhere v1.0 redistributed with PowerSCADA Expert v8.1 and PowerSCADA Expert v8.2 and Citect Anywhere version 1.0 that allows the ability to specify Arbitrary Server Target Nodes in connection requests to the Secure Gateway and Server components.",
+            "product": "powerscada_anywhere",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:schneider-electric:powerscada_anywhere:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-7971",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "A vulnerability exists in Schneider Electric's PowerSCADA Anywhere v1.0 redistributed with PowerSCADA Expert v8.1 and PowerSCADA Expert v8.2 and Citect Anywhere version 1.0 that allows the use of outdated cipher suites and improper verification of peer SSL Certificate.",
+            "product": "powerscada_anywhere",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:schneider-electric:powerscada_anywhere:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-7972",
+            "severity": "MEDIUM",
+            "score": 5.5,
+            "description": "A vulnerability exists in Schneider Electric's PowerSCADA Anywhere v1.0 redistributed with PowerSCADA Expert v8.1 and PowerSCADA Expert v8.2 and Citect Anywhere version 1.0 that allows the ability to escape out of remote PowerSCADA Anywhere applications and launch other processes.",
+            "product": "powerscada_anywhere",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:schneider-electric:powerscada_anywhere:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-15047",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "The clusterLoadConfig function in cluster.c in Redis 4.0.2 allows attackers to cause a denial of service (out-of-bounds array index and application crash) or possibly have unspecified other impact by leveraging \"limited access to the machine.\"",
+            "product": "redis",
+            "version": "4.0.2",
+            "cpe": "cpe:2.3:a:redislabs:redis:4.0.2:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-10517",
+            "severity": "HIGH",
+            "score": 7.4,
+            "description": "networking.c in Redis before 3.2.7 allows \"Cross Protocol Scripting\" because it lacks a check for POST and Host: strings, which are not valid in the Redis protocol (but commonly occur when an attack triggers an HTTP request to the Redis TCP port).",
+            "product": "redis",
+            "cpe": "cpe:2.3:a:redislabs:redis:*:*:*:*:*:*:*:*",
+            "version_end": "3.2.7",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2017-1000248",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Redis-store <=v1.3.0 allows unsafe objects to be loaded from redis",
+            "product": "redis-store",
+            "cpe": "cpe:2.3:a:redis-store:redis-store:*:*:*:*:*:*:*:*",
+            "version_end": "1.3.0",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-9963",
+            "severity": "HIGH",
+            "score": 8.1,
+            "description": "A cross-site request forgery vulnerability exists on the Secure Gateway component of Schneider Electric's PowerSCADA Anywhere v1.0 redistributed with PowerSCADA Expert v8.1 and PowerSCADA Expert v8.2 and Citect Anywhere version 1.0 for multiple state-changing requests. This type of attack requires some level of social engineering in order to get a legitimate user to click on or access a malicious link/site containing the CSRF attack.",
+            "product": "powerscada_anywhere",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:schneider-electric:powerscada_anywhere:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-8073",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Yii 2.x before 2.0.15 allows remote attackers to execute arbitrary LUA code via a variant of the CVE-2018-7269 attack in conjunction with the Redis extension.",
+            "product": "yii",
+            "cpe": "cpe:2.3:a:yiiframework:yii:*:*:*:*:*:*:*:*",
+            "version_end": "2.0.15",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2016-10639",
+            "severity": "HIGH",
+            "score": 8.1,
+            "description": "redis-srvr is a npm wrapper for redis-server. redis-srvr downloads binary resources over HTTP, which leaves it vulnerable to MITM attacks. It may be possible to cause remote code execution (RCE) by swapping out the requested binary with an attacker controlled binary if the attacker is on the network or positioned in between the user and the remote server.",
+            "product": "redis-srvr",
+            "cpe": "cpe:2.3:a:redis-srvr_project:redis-srvr:-:*:*:*:*:node.js:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-10672",
+            "severity": "HIGH",
+            "score": 8.1,
+            "description": "cloudpub-redis is a module for CloudPub: Redis Backend cloudpub-redis downloads binary resources over HTTP, which leaves it vulnerable to MITM attacks. It may be possible to cause remote code execution (RCE) by swapping out the requested resources with an attacker controlled copy if the attacker is on the network or positioned in between the user and the remote server.",
+            "product": "cloudpub-redis",
+            "version": "2.4.5",
+            "cpe": "cpe:2.3:a:cloudpub-redis_project:cloudpub-redis:2.4.5:*:*:*:*:node.js:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-12453",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Type confusion in the xgroupCommand function in t_stream.c in redis-server in Redis before 5.0 allows remote attackers to cause denial-of-service via an XGROUP command in which the key is not a stream.",
+            "product": "redis",
+            "cpe": "cpe:2.3:a:redislabs:redis:*:*:*:*:*:*:*:*",
+            "version_end": "5.0",
+            "version_end_op": "lt"
+        }
+    ]
+}

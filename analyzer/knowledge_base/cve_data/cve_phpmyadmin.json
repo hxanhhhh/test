@@ -1,0 +1,186 @@
+{
+    "keyword": "phpmyadmin",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2001-0478",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Directory traversal vulnerability in phpMyAdmin 2.2.0 and earlier versions allows remote attackers to execute arbitrary code via a .. (dot dot) in an argument to the sql.php script.",
+            "product": "phpmyadmin",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:*:*:*:*:*:*:*:*",
+            "version_end": "2.2.0",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-1060",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "phpMyAdmin 2.2.0rc3 and earlier allows remote attackers to execute arbitrary commands by inserting them into (1) the strCopyTableOK argument in tbl_copy.php, or (2) the strRenameTableOK argument in tbl_rename.php.",
+            "product": "phpmyadmin",
+            "version": "2.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-0129",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Directory traversal vulnerability in export.php in phpMyAdmin 2.5.5 and earlier allows remote attackers to read arbitrary files via .. (dot dot) sequences in the what parameter.",
+            "product": "phpmyadmin",
+            "version": "2.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-2630",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The MIME transformation system (transformations/text_plain__external.inc.php) in phpMyAdmin 2.5.0 up to 2.6.0-pl1 allows remote attackers to execute arbitrary commands via shell metacharacters in unspecified vectors.",
+            "product": "phpmyadmin",
+            "version": "2.5.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-2631",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Eval injection vulnerability in left.php in phpMyAdmin 2.5.1 up to 2.5.7, when LeftFrameLight is FALSE, allows remote attackers to execute arbitrary PHP code via a crafted table name.",
+            "product": "phpmyadmin",
+            "version": "2.5.1",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.5.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-2632",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "phpMyAdmin 2.5.1 up to 2.5.7 allows remote attackers to modify configuration settings and gain unauthorized access to MySQL servers via modified $cfg['Servers'] variables.",
+            "product": "phpmyadmin",
+            "version": "2.5.1",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.5.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-1147",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "phpMyAdmin 2.6.0-pl2, and other versions before 2.6.1, with external transformations enabled, allows remote attackers to execute arbitrary commands via shell metacharacters.",
+            "product": "phpmyadmin",
+            "version": "2.4.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-1148",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "phpMyAdmin before 2.6.1, when configured with UploadDir functionality, allows remote attackers to read arbitrary files via the sql_localfile parameter.",
+            "product": "phpmyadmin",
+            "version": "2.4.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0543",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in phpMyAdmin 2.6.1 allows remote attackers to inject arbitrary HTML and web script via (1) the strServer, cfg[BgcolorOne], or strServerChoice parameters in select_server.lib.php, (2) the bg_color or row_no parameters in display_tbl_links.lib.php, the left_font_family parameter in theme_left.css.php, or the right_font_family parameter in theme_right.css.php.",
+            "product": "phpmyadmin",
+            "version": "2.6.0_pl2",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.0_pl2:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-1055",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Multiple cross-site scripting (XSS) vulnerabilities in phpMyAdmin 2.6.0-pl2 and earlier allow remote attackers to inject arbitrary web script or HTML via (1) the PmaAbsoluteUri parameter, (2) the zero_rows parameter in read_dump.php, (3) the confirm form, or (4) an error message generated by the internal phpMyAdmin parser.",
+            "product": "phpmyadmin",
+            "version": "2.5.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0459",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "phpMyAdmin 2.6.2-dev, and possibly earlier versions, allows remote attackers to determine the full path of the web root via a direct request to select_lang.lib.php, which reveals the path in a PHP error message.",
+            "product": "phpmyadmin",
+            "version": "2.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0544",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "phpMyAdmin 2.6.1 allows remote attackers to obtain the full path of the server via direct requests to (1) sqlvalidator.lib.php, (2) sqlparser.lib.php, (3) select_theme.lib.php, (4) select_lang.lib.php, (5) relation_cleanup.lib.php, (6) header_meta_style.inc.php, (7) get_foreign.lib.php, (8) display_tbl_links.lib.php, (9) display_export.lib.php, (10) db_table_exists.lib.php, (11) charset_conversion.lib.php, (12) ufpdf.php, (13) mysqli.dbi.lib.php, (14) setup.php, or (15) cookie.auth.lib.php, which reveals the path in a PHP error message.",
+            "product": "phpmyadmin",
+            "version": "2.6.1",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0567",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Multiple PHP remote file inclusion vulnerabilities in phpMyAdmin 2.6.1 allow remote attackers to execute arbitrary PHP code by modifying the (1) theme parameter to phpmyadmin.css.php or (2) cfg[Server][extension] parameter to database_interface.lib.php to reference a URL on a remote web server that contains the code.",
+            "product": "phpmyadmin",
+            "version": "2.6.1",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0653",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "phpMyAdmin 2.6.1 does not properly grant permissions on tables with an underscore in the name, which grants remote authenticated users more privileges than intended.",
+            "product": "phpmyadmin",
+            "version": "2.6.1",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0992",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in index.php in phpMyAdmin before 2.6.2-rc1 allows remote attackers to inject arbitrary web script or HTML via the convcharset parameter.",
+            "product": "phpmyadmin",
+            "version": "2.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-1392",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "The SQL install script in phpMyAdmin 2.6.2 is created with world-readable permissions, which allows local users to obtain the initial database password by reading the script.",
+            "product": "phpmyadmin",
+            "version": "2.6.2",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.2:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-2869",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Multiple cross-site scripting (XSS) vulnerabilities in phpMyAdmin before 2.6.4 allow remote attackers to inject arbitrary web script or HTML via (1) the Username to libraries/auth/cookie.auth.lib.php or (2) the error parameter to error.php.",
+            "product": "phpmyadmin",
+            "version": "2.0",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-3299",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "PHP file inclusion vulnerability in grab_globals.lib.php in phpMyAdmin 2.6.4 and 2.6.4-pl1 allows remote attackers to include local files via the $__redirect parameter, possibly involving the subform array.",
+            "product": "phpmyadmin",
+            "version": "2.6.4",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-3300",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The register_globals emulation layer in grab_globals.php for phpMyAdmin before 2.6.4-pl3 does not perform safety checks on values in the _FILES array for uploaded files, which allows remote attackers to include arbitrary files by using direct requests to library scripts that do not use grab_globals.php, then modifying certain configuration values for the theme.",
+            "product": "phpmyadmin",
+            "version": "2.6.4_pl3",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.4_pl3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-3301",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Multiple cross-site scripting (XSS) vulnerabilities in phpMyAdmin before 2.6.4-pl3 allow remote attackers to inject arbitrary web script or HTML via certain arguments to (1) left.php, (2) queryframe.php, or (3) server_databases.php.",
+            "product": "phpmyadmin",
+            "version": "2.6.4",
+            "cpe": "cpe:2.3:a:phpmyadmin:phpmyadmin:2.6.4:*:*:*:*:*:*:*"
+        }
+    ]
+}

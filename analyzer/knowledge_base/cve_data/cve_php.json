@@ -1,0 +1,186 @@
+{
+    "keyword": "php",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-1999-0058",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Buffer overflow in PHP cgi program, php.cgi allows shell access.",
+            "product": "php",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:php:php:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0238",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "php.cgi allows attackers to read any file on the system.",
+            "product": "php",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:php:php:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0346",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "CGI PHP mlog script allows an attacker to read any file on the target server.",
+            "product": "php_fi",
+            "cpe": "cpe:2.3:a:php:php_fi:*:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0068",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "CGI PHP mylog script allows an attacker to read any file on the target server.",
+            "product": "php",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:php:php:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0059",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "PHP3 with safe_mode enabled does not properly filter shell metacharacters from commands that are executed by popen, which could allow remote attackers to execute commands.",
+            "product": "php",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:php:php:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0745",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "admin.php3 in PHP-Nuke does not properly verify the PHP-Nuke administrator password, which allows remote attackers to gain privileges by requesting a URL that does not specify the aid or pwd parameter.",
+            "product": "php-nuke",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:francisco_burzi:php-nuke:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0860",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The file upload capability in PHP versions 3 and 4 allows remote attackers to read arbitrary files by setting hidden form fields whose names match the names of internal PHP script variables.",
+            "product": "php",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:php:php:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0919",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Directory traversal vulnerability in PHPix Photo Album 1.0.2 and earlier allows remote attackers to read arbitrary files via a .. (dot dot) attack.",
+            "product": "phpix",
+            "version": "1.0",
+            "cpe": "cpe:2.3:a:phpix:phpix:1.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0967",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "PHP 3 and 4 do not properly cleanse user-injected format strings, which allows remote attackers to execute arbitrary commands by triggering error messages that are improperly written to the error logs.",
+            "product": "php",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:php:php:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-1230",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Backdoor in auth.php3 in Phorum 3.0.7 allows remote attackers to access restricted web pages via an HTTP request with the PHP_AUTH_USER parameter set to \"boogieman\".",
+            "product": "phorum",
+            "version": "3.0.7",
+            "cpe": "cpe:2.3:a:phorum:phorum:3.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-1166",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Twig webmail system does not properly set the \"vhosts\" variable if it is not configured on the site, which allows remote attackers to insert arbitrary PHP (PHP3) code by specifying an alternate vhosts as an argument to the index.php3 program.",
+            "product": "twig",
+            "version": "2.5.1",
+            "cpe": "cpe:2.3:a:twig_development_team:twig:2.5.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-1385",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The Apache module for PHP 4.0.0 through PHP 4.0.4, when disabled with the 'engine = off' option for a virtual host, may disable PHP for other virtual hosts, which could cause Apache to serve the source code of PHP scripts.",
+            "product": "php",
+            "version": "4.0",
+            "cpe": "cpe:2.3:a:php:php:4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-1357",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Multiple vulnerabilities in phpMyChat before 0.14.5 exist in (1) input.php3, (2) handle_inputH.php3, or (3) index.lib.php3 with unknown consequences, possibly related to user spoofing or improperly initialized variables.",
+            "product": "phpmychat",
+            "cpe": "cpe:2.3:a:phpheaven:phpmychat:*:*:*:*:*:*:*:*",
+            "version_end": "0.14.5",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-1358",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Vulnerabilities in phpMyChat before 0.14.4 allow local and possibly remote attackers to gain privileges by specifying an alternate library file in the L (localization) parameter.",
+            "product": "phpmychat",
+            "cpe": "cpe:2.3:a:phpheaven:phpmychat:*:*:*:*:*:*:*:*",
+            "version_end": "0.14.4",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-1468",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "PHP remote file inclusion vulnerability in checklogin.php in phpSecurePages 0.24 and earlier allows remote attackers to execute arbitrary PHP code by modifying the cfgProgDir parameter to reference a URL on a remote web server that contains the code.",
+            "product": "phpsecurepages",
+            "version": "0.11_beta",
+            "cpe": "cpe:2.3:a:secure_reality:phpsecurepages:0.11_beta:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0042",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "PHP 3.x (PHP3) on Apache 1.3.6 allows remote attackers to read arbitrary files via a modified .. (dot dot) attack containing \"%5c\" (encoded backslash) sequences.",
+            "product": "http_server",
+            "version": "1.3",
+            "cpe": "cpe:2.3:a:apache:http_server:1.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0043",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "phpGroupWare before 0.9.7 allows remote attackers to execute arbitrary PHP commands by specifying a malicious include file in the phpgw_info parameter of the phpgw.inc.php program.",
+            "product": "phpgroupware",
+            "version": "0.9.6",
+            "cpe": "cpe:2.3:a:phpgroupware:phpgroupware:0.9.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0088",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "common.inc.php in phpWebLog 0.4.2 does not properly initialize the $CONF array, which inadvertently sets the password to a single character, allowing remote attackers to easily guess the SiteKey and gain administrative privileges to phpWebLog.",
+            "product": "phpweblog",
+            "version": "0.4.2",
+            "cpe": "cpe:2.3:a:jason_hines:phpweblog:0.4.2:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0108",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "PHP Apache module 4.0.4 and earlier allows remote attackers to bypass .htaccess access restrictions via a malformed HTTP request on an unrestricted page that causes PHP to use those access controls on the next page that is requested.",
+            "product": "php",
+            "version": "4.0",
+            "cpe": "cpe:2.3:a:php:php:4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0292",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "PHP-Nuke 4.4.1a allows remote attackers to modify a user's email address and obtain the password by guessing the user id (UID) and calling user.php with the saveuser operator.",
+            "product": "php-nuke",
+            "version": "4.4.1a",
+            "cpe": "cpe:2.3:a:francisco_burzi:php-nuke:4.4.1a:*:*:*:*:*:*:*"
+        }
+    ]
+}

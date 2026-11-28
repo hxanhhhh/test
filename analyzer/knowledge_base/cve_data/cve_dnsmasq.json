@@ -1,0 +1,192 @@
+{
+    "keyword": "dnsmasq",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2005-0876",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Off-by-one buffer overflow in Dnsmasq before 2.21 may allow attackers to execute arbitrary code via the DHCP lease file.",
+            "product": "dnsmasq",
+            "version": "2.14",
+            "cpe": "cpe:2.3:a:dnsmasq:dnsmasq:2.14:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0877",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Dnsmasq before 2.21 allows remote attackers to poison the DNS cache via answers to queries that were not made by Dnsmasq.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.21",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2006-2017",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Dnsmasq 2.29 allows remote attackers to cause a denial of service (application crash) via a DHCP client broadcast reply request.",
+            "product": "dnsmasq",
+            "version": "2.29",
+            "cpe": "cpe:2.3:a:dnsmasq:dnsmasq:2.29:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2008-3214",
+            "severity": "HIGH",
+            "score": 7.8,
+            "description": "dnsmasq 2.25 allows remote attackers to cause a denial of service (daemon crash) by (1) renewing a nonexistent lease or (2) sending a DHCPREQUEST for an IP address that is not in the same network, related to the DHCP NAK response from the daemon.",
+            "product": "dnsmasq",
+            "version": "2.25",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:2.25:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2008-3350",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "dnsmasq 2.43 allows remote attackers to cause a denial of service (daemon crash) by (1) sending a DHCPINFORM while lacking a DHCP lease, or (2) attempting to renew a nonexistent DHCP lease for an invalid subnet as an \"unknown client,\" a different vulnerability than CVE-2008-3214.",
+            "product": "dnsmasq",
+            "version": "2.43",
+            "cpe": "cpe:2.3:a:the_kelleys:dnsmasq:2.43:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2009-2957",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Heap-based buffer overflow in the tftp_request function in tftp.c in dnsmasq before 2.50, when --enable-tftp is used, might allow remote attackers to execute arbitrary code via a long filename in a TFTP packet, as demonstrated by a read (aka RRQ) request.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.49",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2009-2958",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "The tftp_request function in tftp.c in dnsmasq before 2.50, when --enable-tftp is used, allows remote attackers to cause a denial of service (NULL pointer dereference and daemon crash) via a TFTP read (aka RRQ) request with a malformed blksize option.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.49",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-3411",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Dnsmasq before 2.63test1, when used with certain libvirt configurations, replies to requests from prohibited interfaces, which allows remote attackers to cause a denial of service (traffic amplification) via a spoofed DNS query.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.62",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-0198",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Dnsmasq before 2.66test2, when used with certain libvirt configurations, replies to queries from prohibited interfaces, which allows remote attackers to cause a denial of service (traffic amplification) via spoofed TCP based DNS queries.  NOTE: this vulnerability exists because of an incomplete fix for CVE-2012-3411.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.65",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2015-3294",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "The tcp_request function in Dnsmasq before 2.73rc4 does not properly handle the return value of the setup_reply function, which allows remote attackers to read process memory and cause a denial of service (out-of-bounds read and crash) via a malformed DNS request.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:rc3:*:*:*:*:*:*",
+            "version_end": "2.73",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-2332",
+            "severity": "HIGH",
+            "score": 8.8,
+            "description": "flu.cgi in the web interface on SysLINK SL-1000 Machine-to-Machine (M2M) Modular Gateway devices with firmware before 01A.8 allows remote authenticated users to execute arbitrary commands via the 5066 (aka dnsmasq) parameter.",
+            "product": "syslink_sl-1000_modular_gateway_firmware",
+            "cpe": "cpe:2.3:o:systech:syslink_sl-1000_modular_gateway_firmware:-:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-8899",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Dnsmasq before 2.76 allows remote servers to cause a denial of service (crash) via a reply with an empty DNS address that has an (1) A or (2) AAAA record defined locally.",
+            "product": "ubuntu_linux",
+            "version": "15.10",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:15.10:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-13704",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "In dnsmasq before 2.78, if the DNS packet size does not match the expected size, the size parameter in a memset call gets a negative value. As it is an unsigned value, memset ends up writing up to 0xffffffff zero's (0xffffffffffffffff in 64 bit platforms), making dnsmasq crash.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14492",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Heap-based buffer overflow in dnsmasq before 2.78 allows remote attackers to cause a denial of service (crash) or execute arbitrary code via a crafted IPv6 router advertisement request.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14493",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Stack-based buffer overflow in dnsmasq before 2.78 allows remote attackers to cause a denial of service (crash) or execute arbitrary code via a crafted DHCPv6 request.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14494",
+            "severity": "MEDIUM",
+            "score": 5.9,
+            "description": "dnsmasq before 2.78, when configured as a relay, allows remote attackers to obtain sensitive memory information via vectors involving handling DHCPv6 forwarded requests.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14495",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Memory leak in dnsmasq before 2.78, when the --add-mac, --add-cpe-id or --add-subnet option is specified, allows remote attackers to cause a denial of service (memory consumption) via vectors involving DNS response creation.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14496",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Integer underflow in the add_pseudoheader function in dnsmasq before 2.78 , when the --add-mac, --add-cpe-id or --add-subnet option is specified, allows remote attackers to cause a denial of service via a crafted DNS request.",
+            "product": "ubuntu_linux",
+            "version": "14.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14491",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Heap-based buffer overflow in dnsmasq before 2.78 allows remote attackers to cause a denial of service (crash) or execute arbitrary code via a crafted DNS response.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.77",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-15107",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "A vulnerability was found in the implementation of DNSSEC in Dnsmasq up to and including 2.78. Wildcard synthesized NSEC records could be improperly interpreted to prove the non-existence of hostnames that actually exist.",
+            "product": "dnsmasq",
+            "cpe": "cpe:2.3:a:thekelleys:dnsmasq:*:*:*:*:*:*:*:*",
+            "version_end": "2.78",
+            "version_end_op": "le"
+        }
+    ]
+}

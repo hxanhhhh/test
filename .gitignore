@@ -50,3 +50,6 @@ dist/
 .DS_Store
 Thumbs.db
 chroma_db/
+
+# Log cập nhật RAG định kỳ
+/logs/

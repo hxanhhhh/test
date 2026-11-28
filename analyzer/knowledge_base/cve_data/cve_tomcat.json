@@ -1,0 +1,188 @@
+{
+    "keyword": "tomcat",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2000-0672",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The default configuration of Jakarta Tomcat does not restrict access to the /admin context, which allows remote attackers to read arbitrary files by directly calling the administrative servlets to add a context for the root directory.",
+            "product": "tomcat",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0759",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "Jakarta Tomcat 3.1 under Apache reveals physical path information when a remote attacker requests a URL that does not exist, which generates an error message that includes the physical path.",
+            "product": "tomcat",
+            "version": "3.1",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0760",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "The Snoop servlet in Jakarta Tomcat 3.1 and 3.0 under Apache reveals sensitive system information when a remote attacker requests a nonexistent URL with a .snp extension.",
+            "product": "tomcat",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0590",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Apache Software Foundation Tomcat Servlet prior to 3.2.2 allows a remote attacker to read the source code to arbitrary 'jsp' files via a malformed URL request which does not end with an HTTP protocol specification (i.e. HTTP/1.0).",
+            "product": "tomcat",
+            "cpe": "cpe:2.3:a:apache:tomcat:*:*:*:*:*:*:*:*",
+            "version_end": "3.2.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-0917",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Jakarta Tomcat 4.0.1 allows remote attackers to reveal physical path information by requesting a long URL with a .JSP extension.",
+            "product": "tomcat",
+            "version": "4.0.1",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0829",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "A cross-site scripting vulnerability in Apache Tomcat 3.2.1 allows a malicious webmaster to embed Javascript in a request for a .JSP file, which causes the Javascript to be inserted into an error message.",
+            "product": "tomcat",
+            "version": "3.2.1",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.2.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-1563",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Unknown vulnerability in Tomcat 3.2.1 running on HP Secure OS for Linux 1.0 allows attackers to access servlet resources.  NOTE: due to the vagueness of the vendor advisory, it is not clear whether this issue is already covered by other CVE identifiers.",
+            "product": "tomcat",
+            "version": "3.2.1",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.2.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-1210",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Directory traversal vulnerability in source.jsp of Apache Tomcat before 3.1 allows remote attackers to read arbitrary files via a .. (dot dot) in the argument to source.jsp.",
+            "product": "tomcat",
+            "cpe": "cpe:2.3:a:apache:tomcat:*:*:*:*:*:*:*:*",
+            "version_end": "3.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2002-0682",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Cross-site scripting vulnerability in Apache Tomcat 4.0.3 allows remote attackers to execute script as other web users via script in a URL with the /servlet/ mapping, which does not filter the script when an exception is thrown by the servlet.",
+            "product": "tomcat",
+            "version": "4.0.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-0493",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Apache Tomcat may be started without proper security settings if errors are encountered while reading the web.xml file, which could allow attackers to bypass intended restrictions.",
+            "product": "tomcat",
+            "cpe": "cpe:2.3:a:apache:tomcat:*:*:*:*:*:*:*:*",
+            "version_end": "3.3.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2002-0935",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Apache Tomcat 4.0.3, and possibly other versions before 4.1.3 beta, allows remote attackers to cause a denial of service (resource exhaustion) via a large number of requests to the server with null characters, which causes the working threads to hang.",
+            "product": "tomcat",
+            "version": "4.0.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-0936",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The Java Server Pages (JSP) engine in Tomcat allows web page owners to cause a denial of service (engine crash) on the web server via a JSP page that calls WPrinterJob().pageSetup(null,null).",
+            "product": "tomcat",
+            "version": "4.0.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-1148",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The default servlet (org.apache.catalina.servlets.DefaultServlet) in Tomcat 4.0.4 and 4.1.10 and earlier allows remote attackers to read source code for server files via a direct request to the servlet.",
+            "product": "tomcat",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-1895",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The servlet engine in Jakarta Apache Tomcat 3.3 and 4.0.4, when using IIS and the ajp1.3 connector, allows remote attackers to cause a denial of service (crash) via a large number of HTTP GET requests for an MS-DOS device such as AUX, LPT1, CON, or PRN.",
+            "product": "tomcat",
+            "version": "3.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-2006",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The default installation of Apache Tomcat 4.0 through 4.1 and 3.0 through 3.3.1 allows remote attackers to obtain the installation path and other sensitive system information via the (1) SnoopServlet or (2) TroubleShooter example servlets.",
+            "product": "tomcat",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-2007",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The default installations of Apache Tomcat 3.2.3 and 3.2.4 allows remote attackers to obtain sensitive system information such as directory listings and web root path, via erroneous HTTP requests for Java Server Pages (JSP) in the (1) test/jsp, (2) samples/jsp and (3) examples/jsp directories, or the (4) test/realPath.jsp servlet, which leaks pathnames in error messages.",
+            "product": "tomcat",
+            "version": "3.2.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:3.2.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-2008",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Apache Tomcat 4.0.3 for Windows allows remote attackers to obtain the web root path via an HTTP request for a resource that does not exist, such as lpt9, which leaks the information in an error message.",
+            "product": "tomcat",
+            "version": "4.0.3",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-2009",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Apache Tomcat 4.0.1 allows remote attackers to obtain the web root path via HTTP requests for JSP files preceded by (1) +/, (2) >/, (3) </, and (4) %20/, which leaks the pathname in an error message.",
+            "product": "tomcat",
+            "version": "4.0.1",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-2272",
+            "severity": "HIGH",
+            "score": 7.8,
+            "description": "Tomcat 4.0 through 4.1.12, using mod_jk 1.2.1 module on Apache 1.3 through 1.3.27, allows remote attackers to cause a denial of service (desynchronized communications) via an HTTP GET request with a Transfer-Encoding chunked field with invalid values.",
+            "product": "http_server",
+            "version": "1.3",
+            "cpe": "cpe:2.3:a:apache:http_server:1.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2002-1394",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Apache Tomcat 4.0.5 and earlier, when using both the invoker servlet and the default servlet, allows remote attackers to read source code for server files or bypass certain protections, a variant of CAN-2002-1148.",
+            "product": "tomcat",
+            "version": "4.0.0",
+            "cpe": "cpe:2.3:a:apache:tomcat:4.0.0:*:*:*:*:*:*:*"
+        }
+    ]
+}

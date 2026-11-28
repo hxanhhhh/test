@@ -1,0 +1,201 @@
+{
+    "keyword": "memcached",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2008-4529",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Multiple PHP remote file inclusion vulnerabilities in asiCMS alpha 0.208 allow remote attackers to execute arbitrary PHP code via a URL in the _ENV[asicms][path] parameter to (1) Association.php, (2) BigMath.php, (3) DiffieHellman.php, (4) DumbStore.php, (5) Extension.php, (6) FileStore.php, (7) HMAC.php, (8) MemcachedStore.php, (9) Message.php, (10) Nonce.php, (11) SQLStore.php, (12) SReg.php, (13) TrustRoot.php, and (14) URINorm.php in classes/Auth/OpenID/; and (15) XRDS.php, (16) XRI.php and (17) XRIRes.php in classes/Auth/Yadis/.",
+            "product": "asicms",
+            "version": "0.208",
+            "cpe": "cpe:2.3:a:asicms:asicms:0.208:alpha:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2009-1255",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The process_stat function in (1) Memcached before 1.2.8 and (2) MemcacheDB 1.2.0 discloses (a) the contents of /proc/self/maps in response to a stats maps command and (b) memory-allocation statistics in response to a stats malloc command, which allows remote attackers to obtain sensitive information such as the locations of memory regions, and defeat ASLR protection, by sending a command to the daemon's TCP port.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcachedb:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.2.0",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2009-1494",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The process_stat function in Memcached 1.2.8 discloses memory-allocation statistics in response to a stats malloc command, which allows remote attackers to obtain potentially sensitive information by sending this command to the daemon's TCP port.",
+            "product": "memcached",
+            "version": "1.2.8",
+            "cpe": "cpe:2.3:a:memcachedb:memcached:1.2.8:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2009-2415",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Multiple integer overflows in memcached 1.1.12 and 1.2.2 allow remote attackers to execute arbitrary code via vectors involving length attributes that trigger heap-based buffer overflows.",
+            "product": "memcached",
+            "version": "1.1.12",
+            "cpe": "cpe:2.3:a:memcachedb:memcached:1.1.12:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2010-1152",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "memcached.c in memcached before 1.4.3 allows remote attackers to cause a denial of service (daemon hang or crash) via a long line that triggers excessive memory allocation.  NOTE: some of these details are obtained from third party information.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcachedb:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-4406",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "OpenStack Object Storage (swift) before 1.7.0 uses the loads function in the pickle Python module unsafely when storing and loading metadata in memcached, which allows remote attackers to execute arbitrary code via a crafted pickle object.",
+            "product": "swift",
+            "cpe": "cpe:2.3:a:openstack:swift:*:*:*:*:*:*:*:*",
+            "version_end": "1.7.0",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2013-1570",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.6.10 and earlier allows remote attackers to affect availability via unknown vectors related to MemCached.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.6.10",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-3798",
+            "severity": "MEDIUM",
+            "score": 5.8,
+            "description": "Unspecified vulnerability in the MySQL Server component in Oracle MySQL 5.6.11 and earlier allows remote attackers to affect integrity and availability via unknown vectors related to MemCached.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.6.11",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2011-4971",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Multiple integer signedness errors in the (1) process_bin_sasl_auth, (2) process_bin_complete_sasl_auth, (3) process_bin_update, and (4) process_bin_append_prepend functions in Memcached 1.4.5 and earlier allow remote attackers to cause a denial of service (crash) via a large body length value in a packet.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcached:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.5",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-0179",
+            "severity": "LOW",
+            "score": 1.8,
+            "description": "The process_bin_delete function in memcached.c in memcached 1.4.4 and other versions before 1.4.17, when running in verbose mode, allows remote attackers to cause a denial of service (segmentation fault) via a request to delete a key, which does not account for the lack of a null terminator in the key and triggers a buffer over-read when printing to stderr.",
+            "product": "memcached",
+            "version": "1.4.4",
+            "cpe": "cpe:2.3:a:memcached:memcached:1.4.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-7239",
+            "severity": "MEDIUM",
+            "score": 4.8,
+            "description": "memcached before 1.4.17 allows remote attackers to bypass authentication by sending an invalid request with SASL credentials, then sending another request with incorrect SASL credentials.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcached:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.16",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-7290",
+            "severity": "LOW",
+            "score": 1.8,
+            "description": "The do_item_get function in items.c in memcached 1.4.4 and other versions before 1.4.17, when running in verbose mode, allows remote attackers to cause a denial of service (segmentation fault) via a request to delete a key, which does not account for the lack of a null terminator in the key and triggers a buffer over-read when printing to stderr, a different vulnerability than CVE-2013-0179.",
+            "product": "memcached",
+            "version": "1.4.4",
+            "cpe": "cpe:2.3:a:memcached:memcached:1.4.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-7291",
+            "severity": "LOW",
+            "score": 1.8,
+            "description": "memcached before 1.4.17, when running in verbose mode, allows remote attackers to cause a denial of service (crash) via a request that triggers an \"unbounded key print\" during logging, related to an issue that was \"quickly grepped out of the source tree,\" a different vulnerability than CVE-2013-0179 and CVE-2013-7290.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcached:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.16",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2014-8124",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "OpenStack Dashboard (Horizon) before 2014.1.3 and 2014.2.x before 2014.2.1 does not properly handle session records when using a db or memcached session engine, which allows remote attackers to cause a denial of service via a large number of requests to the login page.",
+            "product": "horizon",
+            "cpe": "cpe:2.3:a:openstack:horizon:*:*:*:*:*:*:*:*",
+            "version_start": "2014.1",
+            "version_start_op": "ge",
+            "version_end": "2014.1.3",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2015-0507",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL Server 5.6.23 and earlier allows remote authenticated users to affect availability via unknown vectors related to Server : Memcached.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.6.23",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2015-4761",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL Server 5.6.24 and earlier allows remote authenticated users to affect availability via unknown vectors related to Server : Memcached.",
+            "product": "ubuntu_linux",
+            "version": "12.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:12.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-4910",
+            "severity": "LOW",
+            "score": 2.1,
+            "description": "Unspecified vulnerability in Oracle MySQL Server 5.6.26 and earlier allows remote authenticated users to affect availability via unknown vectors related to Server : Memcached.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.6.26",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-5631",
+            "severity": "MEDIUM",
+            "score": 4.9,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.7.13 and earlier allows remote administrators to affect availability via vectors related to Server: Memcached.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.7.13",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-8704",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "An integer overflow in the process_bin_append_prepend function in Memcached, which is responsible for processing multiple commands of Memcached binary protocol, can be abused to cause heap overflow and lead to remote code execution.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcached:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.31",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-8705",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Multiple integer overflows in process_bin_update function in Memcached, which is responsible for processing multiple commands of Memcached binary protocol, can be abused to cause heap overflow and lead to remote code execution.",
+            "product": "memcached",
+            "cpe": "cpe:2.3:a:memcached:memcached:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.31",
+            "version_end_op": "le"
+        }
+    ]
+}

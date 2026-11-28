@@ -1,0 +1,187 @@
+{
+    "keyword": "samba",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-1999-0179",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Windows NT crashes or locks up when a Samba client executes a \"cd ..\" command on a file share.",
+            "product": "windows_95",
+            "cpe": "cpe:2.3:o:microsoft:windows_95:*:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0182",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Samba has a buffer overflow which allows a remote attacker to obtain root access by specifying a long password.",
+            "product": "samba",
+            "cpe": "cpe:2.3:a:samba:samba:*:p2:*:*:*:*:*:*",
+            "version_end": "1.9.17",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-1999-1178",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Sambar Server 4.1 beta allows remote attackers to obtain sensitive information about the server via an HTTP request for the dumpenv.pl script.",
+            "product": "sambar_server",
+            "version": "4.1",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:4.1:beta:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-1288",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "Samba 1.9.18 inadvertently includes a prototype application, wsmbconf, which is installed with incorrect permissions including the setgid bit, which allows local users to read and write files and possibly gain privileges via bugs in the program.",
+            "product": "samba",
+            "version": "1.9.18",
+            "cpe": "cpe:2.3:a:samba:samba:1.9.18:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0810",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Denial of service in Samba NETBIOS name service daemon (nmbd).",
+            "product": "samba",
+            "version": "2.0.5",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.5:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-0811",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Buffer overflow in Samba smbd program via a malformed message command.",
+            "product": "samba",
+            "version": "2.0.4",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-1999-1523",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Buffer overflow in Sambar Web Server 4.2.1 allows remote attackers to cause a denial of service, and possibly execute arbitrary commands, via a long HTTP GET request.",
+            "product": "sambar_server",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:*:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0213",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The Sambar server includes batch files ECHO.BAT and HELLO.BAT in the CGI directory, which allow remote attackers to execute commands via shell metacharacters.",
+            "product": "sambar_server",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:*:beta7:*:*:*:*:*:*",
+            "version_end": "4.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2000-0509",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Buffer overflows in the finger and whois demonstration scripts in Sambar Server 4.3 allow remote attackers to execute arbitrary commands via a long hostname.",
+            "product": "sambar_server",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:*:beta9:*:*:*:*:*:*",
+            "version_end": "4.3",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-1999-0812",
+            "severity": "HIGH",
+            "score": 7.6,
+            "description": "Race condition in Samba smbmnt allows local users to mount file systems in arbitrary locations.",
+            "product": "samba",
+            "version": "2.0.5",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.5:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0835",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "search.dll Sambar ISAPI Search utility in Sambar Server 4.4 Beta 3 allows remote attackers to read arbitrary directories by specifying the directory in the query parameter.",
+            "product": "sambar_server",
+            "version": "4.3",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:4.3:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0935",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Samba Web Administration Tool (SWAT) in Samba 2.0.7 allows local users to overwrite arbitrary files via a symlink attack on the cgi.log file.",
+            "product": "samba",
+            "version": "2.0.7",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0936",
+            "severity": "LOW",
+            "score": 2.1,
+            "description": "Samba Web Administration Tool (SWAT) in Samba 2.0.7 installs the cgi.log logging file with world readable permissions, which allows local users to read sensitive information such as user names and passwords.",
+            "product": "samba",
+            "version": "2.0.7",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0937",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Samba Web Administration Tool (SWAT) in Samba 2.0.7 does not log login attempts in which the username is correct but the password is wrong, which allows remote attackers to conduct brute force password guessing attacks.",
+            "product": "samba",
+            "version": "2.0.7",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0938",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Samba Web Administration Tool (SWAT) in Samba 2.0.7 supplies a different error message when a valid username is provided versus an invalid name, which allows remote attackers to identify valid users on the server.",
+            "product": "samba",
+            "version": "2.0.7",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2000-0939",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Samba Web Administration Tool (SWAT) in Samba 2.0.7 allows remote attackers to cause a denial of service by repeatedly submitting a nonstandard URL in the GET HTTP request and forcing it to restart.",
+            "product": "samba",
+            "version": "2.0.7",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-1162",
+            "severity": "HIGH",
+            "score": 10.0,
+            "description": "Directory traversal vulnerability in the %m macro in the smb.conf configuration file in Samba before 2.2.0a allows remote attackers to overwrite certain files via a .. in a NETBIOS name, which is used as the name for a .log file.",
+            "product": "samba",
+            "version": "2.0.5",
+            "cpe": "cpe:2.3:a:samba:samba:2.0.5:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-0406",
+            "severity": "LOW",
+            "score": 2.1,
+            "description": "Samba before 2.2.0 allows local attackers to overwrite arbitrary files via a symlink attack using (1) a printer queue query, (2) the more command in smbclient, or (3) the mput command in smbclient.",
+            "product": "samba",
+            "cpe": "cpe:2.3:a:samba:samba:*:*:*:*:*:*:*:*",
+            "version_end": "2.0.7",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-1010",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Directory traversal vulnerability in pagecount CGI script in Sambar Server before 5.0 beta 5 allows remote attackers to overwrite arbitrary files via a .. (dot dot) attack on the page parameter.",
+            "product": "sambar_server",
+            "version": "4.4",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:4.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2001-1106",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The default configuration of Sambar Server 5 and earlier uses a symmetric key that is compiled into the binary program for encrypting passwords, which could allow local users to break all user passwords by cracking the key or modifying a copy of the sambar program to call the decryption procedure.",
+            "product": "sambar_server",
+            "version": "4.1",
+            "cpe": "cpe:2.3:a:sambar:sambar_server:4.1:*:*:*:*:*:*:*"
+        }
+    ]
+}

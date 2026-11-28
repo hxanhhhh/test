@@ -1,0 +1,199 @@
+{
+    "keyword": "exim",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-1999-0971",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Buffer overflow in Exim allows local users to gain root privileges via a long :include: option in a .forward file.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "1.62",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-0690",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Format string vulnerability in exim (3.22-10 in Red Hat, 3.12 in Debian and 3.16 in Conectiva) in batched SMTP mode allows a remote attacker to execute arbitrary code via format strings in SMTP mail headers.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "3.22",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2001-0889",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Exim 3.22 and earlier, in some configurations, does not properly verify the local part of an address when redirecting the address to a pipe, which could allow remote attackers to execute arbitrary commands via shell metacharacters.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "3.22",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2002-0274",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "Exim 3.34 and earlier may allow local users to gain privileges via a buffer overflow in long -C (configuration file) and other command line arguments.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "3.34",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2002-1381",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Format string vulnerability in daemon.c for Exim 4.x through 4.10, and 3.x through 3.36, allows exim administrative users to execute arbitrary code by modifying the pid_file_path value.",
+            "product": "exim",
+            "version": "3.35",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:3.35:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2003-0743",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Heap-based buffer overflow in smtp_in.c for Exim 3 (exim3) before 3.36 and Exim 4 (exim4) before 4.21 may allow remote attackers to execute arbitrary code via an invalid (1) HELO or (2) EHLO argument with a large number of spaces followed by a NULL character and a newline, which is not properly trimmed before the \"(no argument given)\" string is appended to the buffer.",
+            "product": "exim",
+            "version": "3.0",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:3.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-0399",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Stack-based buffer overflow in Exim 3.35, and other versions before 4, when the sender_verify option is true, allows remote attackers to cause a denial of service and possibly execute arbitrary code during sender verification.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2004-0400",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Stack-based buffer overflow in Exim 4 before 4.33, when the headers_check_syntax option is enabled, allows remote attackers to cause a denial of service and possibly execute arbitrary code during the header check.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.32",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2005-0021",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Multiple buffer overflows in Exim before 4.43 may allow attackers to execute arbitrary code via (1) an IPv6 address with more than 8 components, as demonstrated using the -be command line option, which triggers an overflow in the host_aton function, or (2) the -bh command line option or dnsdb PTR lookup, which triggers an overflow in the dns_build_reverse function.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.40",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2005-0022",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "Buffer overflow in the spa_base64_to_bits function in Exim before 4.43, as originally obtained from Samba code, and as called by the auth_spa_client function, may allow attackers to execute arbitrary code during SPA authentication.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:university_of_cambridge:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.40",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2009-1417",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "gnutls-cli in GnuTLS before 2.6.6 does not verify the activation and expiration times of X.509 certificates, which allows remote attackers to successfully present a certificate that is (1) not yet valid or (2) no longer valid, related to lack of time checks in the _gnutls_x509_verify_certificate function in lib/x509/verify.c in libgnutls_x509, as used by (a) Exim, (b) OpenLDAP, and (c) libsoup.",
+            "product": "gnutls",
+            "cpe": "cpe:2.3:a:gnu:gnutls:*:*:*:*:*:*:*:*",
+            "version_end": "2.6.5",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2010-2023",
+            "severity": "MEDIUM",
+            "score": 4.4,
+            "description": "transports/appendfile.c in Exim before 4.72, when a world-writable sticky-bit mail directory is used, does not verify the st_nlink field of mailbox files, which allows local users to cause a denial of service or possibly gain privileges by creating a hard link to another user's file.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.71",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2010-2024",
+            "severity": "MEDIUM",
+            "score": 4.4,
+            "description": "transports/appendfile.c in Exim before 4.72, when MBX locking is enabled, allows local users to change permissions of arbitrary files or create arbitrary files, and cause a denial of service or possibly gain privileges, via a symlink attack on a lockfile in /tmp/.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.71",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2010-4344",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Heap-based buffer overflow in the string_vformat function in string.c in Exim before 4.70 allows remote attackers to execute arbitrary code via an SMTP session that includes two MAIL commands in conjunction with a large message containing crafted headers, leading to improper rejection logging.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.70",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2010-4345",
+            "severity": "HIGH",
+            "score": 7.8,
+            "description": "Exim 4.72 and earlier allows local users to gain privileges by leveraging the ability of the exim user account to specify an alternate configuration file with a directive that contains arbitrary commands, as demonstrated by the spool_directory directive.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.72",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2011-0017",
+            "severity": "MEDIUM",
+            "score": 6.9,
+            "description": "The open_log function in log.c in Exim 4.72 and earlier does not check the return value from (1) setuid or (2) setgid system calls, which allows local users to append log data to arbitrary files via a symlink attack.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.72",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2011-1407",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The DKIM implementation in Exim 4.7x before 4.76 permits matching for DKIM identities to apply to lookup items, instead of only strings, which allows remote attackers to execute arbitrary code or access a filesystem via a crafted identity.",
+            "product": "exim",
+            "version": "4.70",
+            "cpe": "cpe:2.3:a:exim:exim:4.70:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2011-1764",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Format string vulnerability in the dkim_exim_verify_finish function in src/dkim.c in Exim before 4.76 might allow remote attackers to execute arbitrary code or cause a denial of service (daemon crash) via format string specifiers in data used in DKIM logging, as demonstrated by an identity field containing a % (percent) character.",
+            "product": "exim",
+            "cpe": "cpe:2.3:a:exim:exim:*:*:*:*:*:*:*:*",
+            "version_end": "4.75",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-2140",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The Mail gem before 2.4.3 for Ruby allows remote attackers to execute arbitrary commands via shell metacharacters in a (1) sendmail or (2) exim delivery.",
+            "product": "mail_gem",
+            "cpe": "cpe:2.3:a:rubygems:mail_gem:*:*:*:*:*:*:*:*",
+            "version_end": "2.4.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-5671",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Heap-based buffer overflow in the dkim_exim_query_dns_txt function in dkim.c in Exim 4.70 through 4.80, when DKIM support is enabled and acl_smtp_connect and acl_smtp_rcpt are not set to \"warn control = dkim_disable_verify,\" allows remote attackers to execute arbitrary code via an email from a malicious DNS server.",
+            "product": "exim",
+            "version": "4.70",
+            "cpe": "cpe:2.3:a:exim:exim:4.70:*:*:*:*:*:*:*"
+        }
+    ]
+}

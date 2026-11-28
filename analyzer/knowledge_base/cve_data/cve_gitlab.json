@@ -1,0 +1,198 @@
+{
+    "keyword": "gitlab",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2013-7316",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in GitLab 6.0 and other versions before 6.5.0 allows remote attackers to inject arbitrary web script or HTML via a crafted HTML file, as demonstrated by README.html.",
+            "product": "gitlab",
+            "version": "6.0.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:6.0.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-4580",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "GitLab before 5.4.2, Community Edition before 6.2.4, and Enterprise Edition before 6.2.1, when using a MySQL backend, allows remote attackers to impersonate arbitrary users and bypass authentication via unspecified API calls.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:*:*:*:*",
+            "version_end": "5.4.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-4581",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "GitLab 5.0 before 5.4.2, Community Edition before 6.2.4, Enterprise Edition before 6.2.1 and gitlab-shell before 1.7.8 allows remote attackers to execute arbitrary code via a crafted change using SSH.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:community:*:*:*",
+            "version_end": "6.2.3",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-4490",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "The SSH key upload feature (lib/gitlab_keys.rb) in gitlab-shell before 1.7.3, as used in GitLab 5.0 before 5.4.1 and 6.x before 6.2.3, allows remote authenticated users to execute arbitrary commands via shell metacharacters in the public key.",
+            "product": "gitlab",
+            "version": "5.0.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:5.0.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-4546",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "The repository import feature in gitlab-shell before 1.7.4, as used in GitLab, allows remote authenticated users to execute arbitrary commands via the import URL.",
+            "product": "gitlab",
+            "version": "5.0.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:5.0.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2014-3456",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in GitLab Enterprise Edition (EE) 6.6.0 before 6.6.2 allows remote attackers to inject arbitrary web script or HTML via unspecified vectors.",
+            "product": "gitlab",
+            "version": "6.6.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:6.6.0:*:*:*:enterprise:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-4489",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "The Grit gem for Ruby, as used in GitLab 5.2 before 5.4.1 and 6.x before 6.2.3, allows remote authenticated users to execute arbitrary commands, as demonstrated by the search box for the GitLab code search feature.",
+            "product": "gitlab",
+            "version": "5.2.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:5.2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-9086",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "GitLab versions 8.9.x and above contain a critical security flaw in the \"import/export project\" feature of GitLab. Added in GitLab 8.9, this feature allows a user to export and then re-import their projects as tape archive files (tar). All GitLab versions prior to 8.13.0 restricted this feature to administrators only. Starting with version 8.13.0 this feature was made available to all users. This feature did not properly check for symbolic links in user-provided archives and therefore it was possible for an authenticated user to retrieve the contents of any file accessible to the GitLab service account. This included sensitive files such as those that contain secret tokens used by the GitLab service to authenticate users. GitLab CE and EE versions 8.13.0 through 8.13.2, 8.12.0 through 8.12.7, 8.11.0 through 8.11.10, 8.10.0 through 8.10.12, and 8.9.0 through 8.9.11 are affected.",
+            "product": "gitlab",
+            "version": "8.9.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:8.9.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-4340",
+            "severity": "HIGH",
+            "score": 8.8,
+            "description": "The impersonate feature in Gitlab 8.7.0, 8.6.0 through 8.6.7, 8.5.0 through 8.5.11, 8.4.0 through 8.4.9, 8.3.0 through 8.3.8, and 8.2.0 through 8.2.4 allows remote authenticated users to \"log in\" as any other user via unspecified vectors.",
+            "product": "gitlab",
+            "version": "8.2.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:8.2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-9469",
+            "severity": "HIGH",
+            "score": 8.2,
+            "description": "Multiple versions of GitLab expose a dangerous method to any authenticated user that could lead to the deletion of all Issue and MergeRequest objects on a GitLab instance. For GitLab instances with publicly available projects this vulnerability could be exploited by an unauthenticated user. A fix was included in versions 8.14.3, 8.13.8, and 8.12.11, which were released on December 5th 2016 at 3:59 PST. The GitLab versions vulnerable to this are 8.13.0, 8.13.0-ee, 8.13.1, 8.13.1-ee, 8.13.2, 8.13.2-ee, 8.13.3, 8.13.3-ee, 8.13.4, 8.13.4-ee, 8.13.5, 8.13.5-ee, 8.13.6, 8.13.6-ee, 8.13.7, 8.14.0, 8.14.0-ee, 8.14.1, 8.14.2, and 8.14.2-ee.",
+            "product": "gitlab",
+            "version": "8.13.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:8.13.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-0882",
+            "severity": "MEDIUM",
+            "score": 6.3,
+            "description": "Multiple versions of GitLab expose sensitive user credentials when assigning a user to an issue or merge request. A fix was included in versions 8.15.8, 8.16.7, and 8.17.4, which were released on March 20th 2017 at 23:59 UTC.",
+            "product": "gitlab",
+            "version": "8.2.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:8.2.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-8778",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "GitLab before 8.14.9, 8.15.x before 8.15.6, and 8.16.x before 8.16.5 has XSS via a SCRIPT element in an issue attachment or avatar that is an SVG document.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:*:*:*:*",
+            "version_end": "8.14.9",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-11437",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "GitLab Enterprise Edition (EE) before 8.17.7, 9.0.11, 9.1.8, 9.2.8, and 9.3.8 allows an authenticated user with the ability to create a project to use the mirroring feature to potentially read repositories belonging to other users.",
+            "product": "gitlab",
+            "version": "8.5.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:8.5.0:*:*:*:enterprise:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-11438",
+            "severity": "MEDIUM",
+            "score": 6.3,
+            "description": "GitLab Community Edition (CE) and Enterprise Edition (EE) before 9.0.11, 9.1.8, 9.2.8 allow an authenticated user with the ability to create a group to add themselves to any project that is inside a subgroup.",
+            "product": "gitlab",
+            "version": "9.0.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:9.0.0:*:*:*:community:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-12426",
+            "severity": "HIGH",
+            "score": 8.8,
+            "description": "GitLab Community Edition (CE) and Enterprise Edition (EE) before 8.17.8, 9.0.x before 9.0.13, 9.1.x before 9.1.10, 9.2.x before 9.2.10, 9.3.x before 9.3.10, and 9.4.x before 9.4.4 might allow remote attackers to execute arbitrary code via a crafted SSH URL in a project import.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:community:*:*:*",
+            "version_end": "8.17.7",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-17716",
+            "severity": "MEDIUM",
+            "score": 5.9,
+            "description": "GitLab 9.4.x before 9.4.2 does not support LDAP SSL certificate verification, but a verify_certificates LDAP option was mentioned in the 9.4 release announcement. This issue occurred because code was not merged. This is related to use of the omniauth-ldap library and the gitlab_omniauth-ldap gem.",
+            "product": "gitlab",
+            "version": "9.4.0",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:9.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2014-8540",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "The groups API in GitLab 6.x and 7.x before 7.4.3 allows remote authenticated guest users to modify ownership of arbitrary groups by leveraging improper permission checks.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:*:*:*:*",
+            "version_start": "6.0.0",
+            "version_start_op": "ge",
+            "version_end": "6.9.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-7206",
+            "severity": "HIGH",
+            "score": 8.8,
+            "description": "An issue was discovered in Project Jupyter JupyterHub OAuthenticator 0.6.x before 0.6.2 and 0.7.x before 0.7.3. When using JupyterHub with GitLab group whitelisting for access control, group membership was not checked correctly, allowing members not in the whitelisted groups to create accounts on the Hub. (Users were not allowed to access other users' accounts, but could create their own accounts on the Hub linked to their GitLab account. GitLab authentication not using gitlab_group_whitelist is unaffected. No other Authenticators are affected.)",
+            "product": "oauthenticator",
+            "version": "0.6.0",
+            "cpe": "cpe:2.3:a:jupyter:oauthenticator:0.6.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-0914",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Gitlab Community and Enterprise Editions version 10.1, 10.2, and 10.2.4 are vulnerable to a SQL injection in the MilestoneFinder component resulting in disclosure of all data in a GitLab instance's database.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:community:*:*:*",
+            "version_start": "9.4.0",
+            "version_start_op": "ge",
+            "version_end": "9.5.10",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2017-0915",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Gitlab Community Edition version 10.2.4 is vulnerable to a lack of input validation in the GitlabProjectsImportService resulting in remote code execution.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:community:*:*:*",
+            "version_start": "8.9.0",
+            "version_start_op": "ge",
+            "version_end": "9.5.10",
+            "version_end_op": "le"
+        }
+    ]
+}

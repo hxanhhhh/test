@@ -1,0 +1,202 @@
+{
+    "keyword": "mongodb",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2012-4287",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "epan/dissectors/packet-mongo.c in the MongoDB dissector in Wireshark 1.8.x before 1.8.2 allows remote attackers to cause a denial of service (loop and CPU consumption) via a small value for a BSON document length.",
+            "product": "sunos",
+            "version": "5.11",
+            "cpe": "cpe:2.3:o:sun:sunos:5.11:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-4650",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "MongoDB 2.4.x before 2.4.5 and 2.5.x before 2.5.1 allows remote authenticated users to obtain internal system privileges by leveraging a username of __system in an arbitrary database.",
+            "product": "mongodb",
+            "version": "2.4.0",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-2132",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "bson/_cbsonmodule.c in the mongo-python-driver (aka. pymongo) before 2.5.2, as used in MongoDB, allows context-dependent attackers to cause a denial of service (NULL pointer dereference and crash) via vectors related to decoding of an \"invalid DBRef.\"",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*",
+            "version_end": "2.5.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-1892",
+            "severity": "MEDIUM",
+            "score": 6.0,
+            "description": "MongoDB before 2.0.9 and 2.2.x before 2.2.4 does not properly validate requests to the nativeHelper function in SpiderMonkey, which allows remote authenticated users to cause a denial of service (invalid memory access and server crash) or execute arbitrary code via a crafted memory address in the first argument.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*",
+            "version_end": "2.0.8",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-3969",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "The find prototype in scripting/engine_v8.h in MongoDB 2.4.0 through 2.4.4 allows remote authenticated users to cause a denial of service (uninitialized pointer dereference and server crash) or possibly execute arbitrary code via an invalid RefDB object.",
+            "product": "mongodb",
+            "version": "2.4.0",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-6384",
+            "severity": "LOW",
+            "score": 1.9,
+            "description": "(1) impl_db2.py and (2) impl_mongodb.py in OpenStack Ceilometer 2013.2 and earlier, when the logging level is set to INFO, logs the connection string from ceilometer.conf, which allows local users to obtain sensitive information (the DB2 or MongoDB password) by reading the log file.",
+            "product": "ceilometer",
+            "cpe": "cpe:2.3:a:openstack:ceilometer:*:*:*:*:*:*:*:*",
+            "version_start": "2013.1",
+            "version_start_op": "ge",
+            "version_end": "2013.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-6619",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "The default configuration for MongoDB before 2.3.2 does not validate objects, which allows remote authenticated users to cause a denial of service (crash) or read system memory via a crafted BSON object in the column name in an insert command, which triggers a buffer over-read.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*",
+            "version_end": "2.3.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2014-3971",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The CmdAuthenticate::_authenticateX509 function in db/commands/authentication_commands.cpp in mongod in MongoDB 2.6.x before 2.6.2 allows remote attackers to cause a denial of service (daemon crash) by attempting authentication with an invalid X.509 client certificate.",
+            "product": "mongodb",
+            "version": "2.6.0",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:2.6.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-1609",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "MongoDB before 2.4.13 and 2.6.x before 2.6.8 allows remote attackers to cause a denial of service via a crafted UTF-8 string in a BSON request.",
+            "product": "fedora",
+            "version": "21",
+            "cpe": "cpe:2.3:o:fedoraproject:fedora:21:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-5723",
+            "severity": "HIGH",
+            "score": 7.8,
+            "description": "Doctrine Annotations before 1.2.7, Cache before 1.3.2 and 1.4.x before 1.4.2, Common before 2.4.3 and 2.5.x before 2.5.1, ORM before 2.4.8 or 2.5.x before 2.5.1, MongoDB ODM before 1.0.2, and MongoDB ODM Bundle before 3.0.1 use world-writable permissions for cache directories, which allows local users to execute arbitrary PHP code with additional privileges by leveraging an application with the umask set to 0 and that executes cache entries as code.",
+            "product": "zend-cache",
+            "cpe": "cpe:2.3:a:zend:zend-cache:*:*:*:*:*:*:*:*",
+            "version_end": "2.4.7",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-6494",
+            "severity": "MEDIUM",
+            "score": 5.5,
+            "description": "The client in MongoDB uses world-readable permissions on .dbshell history files, which might allow local users to obtain sensitive information by reading these files.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*",
+            "version_end": "3.0.15",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2016-3104",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "mongod in MongoDB 2.6, when using 2.4-style users, and 2.4 allow remote attackers to cause a denial of service (memory consumption and process termination) by leveraging in-memory database representation when authenticating against a non-existent database.",
+            "product": "mongodb",
+            "version": "2.4.0",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:2.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2014-8180",
+            "severity": "MEDIUM",
+            "score": 5.5,
+            "description": "MongoDB on Red Hat Satellite 6 allows local users to bypass authentication by logging in with an empty password and delete information which can cause a Denial of Service.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-14227",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "In MongoDB libbson 1.7.0, the bson_iter_codewscope function in bson-iter.c miscalculates a bson_utf8_validate length argument, which allows remote attackers to cause a denial of service (heap-based buffer over-read in the bson_utf8_validate function in bson-utf8.c), as demonstrated by bson-to-json.c.",
+            "product": "mongodb",
+            "version": "1.7.0",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:1.7.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2017-15535",
+            "severity": "CRITICAL",
+            "score": 9.1,
+            "description": "MongoDB 3.4.x before 3.4.10, and 3.5.x-development, has a disabled-by-default configuration setting, networkMessageCompressors (aka wire protocol compression), which exposes a vulnerability when enabled that could be exploited by a malicious attacker to deny service or modify memory.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:*:*:*:*:*:*:*:*",
+            "version_start": "3.4.0",
+            "version_start_op": "ge",
+            "version_end": "3.4.10",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-9327",
+            "severity": "HIGH",
+            "score": 8.1,
+            "description": "Etherpad 1.5.x and 1.6.x before 1.6.4 allows an attacker to execute arbitrary code on the server. The instance has to be configured to use a document database (DirtyDB, CouchDB, MongoDB, or RethinkDB).",
+            "product": "etherpad",
+            "cpe": "cpe:2.3:a:etherpad:etherpad:*:*:*:*:*:*:*:*",
+            "version_start": "1.5.0",
+            "version_start_op": "ge",
+            "version_end": "1.5.7",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-10572",
+            "severity": "HIGH",
+            "score": 8.1,
+            "description": "mongodb-instance before 0.0.3 installs mongodb locally. mongodb-instance downloads binary resources over HTTP, which leaves it vulnerable to MITM attacks. It may be possible to cause remote code execution (RCE) by swapping out the requested binary with an attacker controlled binary if the attacker is on the network or positioned in between the user and the remote server.",
+            "product": "mongodb-instance",
+            "cpe": "cpe:2.3:a:mongodb-instance_project:mongodb-instance:*:*:*:*:*:node.js:*:*",
+            "version_end": "0.0.3",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2017-2665",
+            "severity": "MEDIUM",
+            "score": 4.8,
+            "description": "The skyring-setup command creates random password for mongodb skyring database but it writes password in plain text to /etc/skyring/skyring.conf file which is owned by root but read by local user. Any local user who has access to system running skyring service will be able to get password in plain text.",
+            "product": "mongodb",
+            "cpe": "cpe:2.3:a:mongodb:mongodb:-:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-13863",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The MongoDB bson JavaScript module (also known as js-bson) versions 0.5.0 to 1.0.x before 1.0.5 is vulnerable to a Regular Expression Denial of Service (ReDoS) in lib/bson/decimal128.js. The flaw is triggered when the Decimal128.fromString() function is called to parse a long untrusted string.",
+            "product": "js-bson",
+            "cpe": "cpe:2.3:a:mongodb:js-bson:*:*:*:*:*:*:*:*",
+            "version_start": "0.5.0",
+            "version_start_op": "ge",
+            "version_end": "1.0.5",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-3783",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "A privilege escalation detected in flintcms versions <= 1.1.9 allows account takeover due to blind MongoDB injection in password reset.",
+            "product": "flintcms",
+            "cpe": "cpe:2.3:a:flintcms:flintcms:*:*:*:*:*:node.js:*:*",
+            "version_end": "1.1.9",
+            "version_end_op": "le"
+        }
+    ]
+}

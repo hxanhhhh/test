@@ -1,0 +1,187 @@
+{
+    "keyword": "drupal",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2002-1806",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in Drupal 4.0.0 allows remote attackers to inject arbitrary web script or HTML via Javascript in an IMG tag.",
+            "product": "drupal",
+            "version": "4.0.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.0.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-0682",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in common.inc in Drupal before 4.5.2 allows remote attackers to inject arbitrary web script or HTML via certain inputs.",
+            "product": "drupal",
+            "version": "4.4.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-1871",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Unknown vulnerability in the privilege system in Drupal 4.4.0 through 4.6.0, when public registration is enabled, allows remote attackers to gain privileges, due to an \"input check\" that \"is not implemented properly.\"",
+            "product": "drupal",
+            "version": "4.4.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.4.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-1921",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Eval injection vulnerability in PEAR XML_RPC 1.3.0 and earlier (aka XML-RPC or xmlrpc) and PHPXMLRPC (aka XML-RPC For PHP or php-xmlrpc) 1.1 and earlier, as used in products such as (1) WordPress, (2) Serendipity, (3) Drupal, (4) egroupware, (5) MailWatch, (6) TikiWiki, (7) phpWebSite, (8) Ampache, and others, allows remote attackers to execute arbitrary PHP code via an XML file, which is not properly sanitized before being used in an eval statement.",
+            "product": "xml_rpc",
+            "cpe": "cpe:2.3:a:php:xml_rpc:*:*:*:*:*:pear:*:*",
+            "version_end": "1.3.0",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2005-2106",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Unknown vulnerability in Drupal 4.5.0 through 4.5.3, 4.6.0, and 4.6.1 allows remote attackers to execute arbitrary PHP code via a public comment or posting.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-2498",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Eval injection vulnerability in PHPXMLRPC 1.1.1 and earlier (PEAR XML-RPC for PHP), as used in multiple products including (1) Drupal, (2) phpAdsNew, (3) phpPgAds, and (4) phpgroupware, allows remote attackers to execute arbitrary PHP code via certain nested XML tags in a PHP document that should not be nested, which are injected into an eval function call, a different vulnerability than CVE-2005-1921.",
+            "product": "phpxmlrpc",
+            "cpe": "cpe:2.3:a:gggeek:phpxmlrpc:*:*:*:*:*:*:*:*",
+            "version_end": "1.1.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2005-3973",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Multiple cross-site scripting (XSS) vulnerabilities in Drupal 4.5.0 through 4.5.5 and 4.6.0 through 4.6.3 allow remote attackers to inject arbitrary web script or HTML via various HTML tags and values, such as the (1) legend tag and the value parameter used in (2) label and (3) input tags, possibly due to an incomplete blacklist.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-3974",
+            "severity": "MEDIUM",
+            "score": 6.4,
+            "description": "Drupal 4.5.0 through 4.5.5 and 4.6.0 through 4.6.3, when running on PHP5, does not correctly enforce user privileges, which allows remote attackers to bypass the \"access user profiles\" permission.",
+            "product": "drupal",
+            "version": "4.5",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2005-3975",
+            "severity": "MEDIUM",
+            "score": 4.0,
+            "description": "Interpretation conflict in file.inc in Drupal 4.5.0 through 4.5.5 and 4.6.0 through 4.6.3 allows remote authenticated users to inject arbitrary web script or HTML via HTML in a file with a GIF or JPEG file extension, which causes the HTML to be executed by a victim who views the file in Internet Explorer as a result of CVE-2005-3312. NOTE: it could be argued that this vulnerability is due to a design flaw in Internet Explorer and the proper fix should be in that browser; if so, then this should not be treated as a vulnerability in Drupal.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-0070",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Drupal allows remote attackers to conduct cross-site scripting (XSS) attacks via an IMG tag with an unusual encoded Javascript function name, as demonstrated using variations of the alert() function.  NOTE: a followup by the vendor suggests that the issue does not exist in 4.5.6 or 4.6.4 when \"Filtered HTML\" is enabled, and since \"Full HTML\" would not filter HTML by design, perhaps this should not be included in CVE",
+            "product": "drupal",
+            "version": "4.5.6",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-1225",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "CRLF injection vulnerability in Drupal 4.5.x before 4.5.8 and 4.6.x before 4.5.8 allows remote attackers to inject headers of outgoing e-mail messages and use Drupal as a spam proxy.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-1226",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in Drupal 4.5.x before 4.5.8 and 4.6.x before 4.5.8 allows remote attackers to inject arbitrary web script or HTML via unknown attack vectors.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-1227",
+            "severity": "MEDIUM",
+            "score": 4.6,
+            "description": "Drupal 4.5.x before 4.5.8 and 4.6.x before 4.5.8, when menu.module is used to create a menu item, does not implement access control for the page that is referenced, which might allow remote attackers to access administrator pages.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-1228",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "Session fixation vulnerability in Drupal 4.5.x before 4.5.8 and 4.6.x before 4.5.8 allows remote attackers to gain privileges by tricking a user to click on a URL that fixes the session identifier.",
+            "product": "drupal",
+            "version": "4.5.0",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2260",
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "Cross-site scripting (XSS) vulnerability in the project module (project.module) in Drupal 4.5 and 4.6 allows remote attackers to inject arbitrary web script or HTML via unknown attack vectors.",
+            "product": "drupal",
+            "version": "4.5",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.5:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2742",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "SQL injection vulnerability in Drupal 4.6.x before 4.6.7 and 4.7.0 allows remote attackers to execute arbitrary SQL commands via the (1) count and (2) from variables to (a) database.mysql.inc, (b) database.pgsql.inc, and (c) database.mysqli.inc.",
+            "product": "drupal",
+            "version": "4.6",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2743",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "Drupal 4.6.x before 4.6.7 and 4.7.0, when running on Apache with mod_mime, does not properly handle files with multiple extensions, which allows remote attackers to upload, modify, or execute arbitrary files in the files directory.",
+            "product": "drupal",
+            "version": "4.6",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2831",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Drupal 4.6.x before 4.6.8 and 4.7.x before 4.7.2, when running under certain Apache configurations such as when FileInfo overrides are disabled within .htaccess, allows remote attackers to execute arbitrary code by uploading a file with multiple extensions, a variant of CVE-2006-2743.",
+            "product": "drupal",
+            "version": "4.6",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2832",
+            "severity": "LOW",
+            "score": 2.6,
+            "description": "Cross-site scripting (XSS) vulnerability in the upload module (upload.module) in Drupal 4.6.x before 4.6.8 and 4.7.x before 4.7.2 allows remote attackers to inject arbitrary web script or HTML via the uploaded filename.",
+            "product": "drupal",
+            "version": "4.6",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.6:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2006-2833",
+            "severity": "LOW",
+            "score": 2.6,
+            "description": "Cross-site scripting (XSS) vulnerability in the taxonomy module in Drupal 4.6.8 and 4.7.2 allows remote attackers to inject arbitrary web script or HTML via inputs that are not properly validated when the page title is output, possibly involving the $names variable.",
+            "product": "drupal",
+            "version": "4.6.8",
+            "cpe": "cpe:2.3:a:drupal:drupal:4.6.8:*:*:*:*:*:*:*"
+        }
+    ]
+}

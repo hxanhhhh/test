@@ -1,0 +1,205 @@
+{
+    "keyword": "haproxy",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2012-2942",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "Buffer overflow in the trash buffer in the header capture functionality in HAProxy before 1.4.21, when global.tune.bufsize is set to a value greater than the default and header rewriting is enabled, allows remote attackers to cause a denial of service and possibly execute arbitrary code via unspecified vectors.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "1.4.20",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-1912",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "Buffer overflow in HAProxy 1.4 through 1.4.22 and 1.5-dev through 1.5-dev17, when HTTP keep-alive is enabled, using HTTP keywords in TCP inspection rules, and running with rewrite rules that appends to requests, allows remote attackers to cause a denial of service (crash) and possibly execute arbitrary code via crafted pipelined HTTP requests that prevent request realignment from occurring.",
+            "product": "haproxy",
+            "version": "1.4",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:1.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2013-2175",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "HAProxy 1.4 before 1.4.24 and 1.5 before 1.5-dev19, when configured to use hdr_ip or other \"hdr_*\" functions with a negative occurrence count, allows remote attackers to cause a denial of service (negative array index usage and crash) via an HTTP header with a certain number of values, related to the MAX_HDR_HISTORY variable.",
+            "product": "debian_linux",
+            "version": "6.0",
+            "cpe": "cpe:2.3:o:debian:debian_linux:6.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2014-6269",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Multiple integer overflows in the http_request_forward_body function in proto_http.c in HAProxy 1.5-dev23 before 1.5.4 allow remote attackers to cause a denial of service (crash) via a large stream of data, which triggers a buffer overflow and an out-of-bounds read.",
+            "product": "haproxy",
+            "version": "1.5",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:1.5:dev23:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-3281",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "The buffer_slow_realign function in HAProxy 1.5.x before 1.5.14 and 1.6-dev does not properly realign a buffer that is used for pending outgoing data, which allows remote attackers to obtain sensitive information (uninitialized memory contents of previous requests) via a crafted request.",
+            "product": "debian_linux",
+            "version": "8.0",
+            "cpe": "cpe:2.3:o:debian:debian_linux:8.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-3711",
+            "severity": "LOW",
+            "score": 3.3,
+            "description": "HAproxy in Red Hat OpenShift Enterprise 3.2 and OpenShift Origin allows local users to obtain the internal IP address of a pod by reading the \"OPENSHIFT_[namespace]_SERVERID\" cookie.",
+            "product": "openshift",
+            "version": "3.2",
+            "cpe": "cpe:2.3:a:redhat:openshift:3.2:*:*:*:enterprise:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-5360",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "HAproxy 1.6.x before 1.6.6, when a deny comes from a reqdeny rule, allows remote attackers to cause a denial of service (uninitialized memory access and crash) or possibly have unspecified other impact via unknown vectors.",
+            "product": "ubuntu_linux",
+            "version": "16.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:16.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-2102",
+            "severity": "MEDIUM",
+            "score": 5.3,
+            "description": "HAProxy statistics in openstack-tripleo-image-elements are non-authenticated over the network.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:-:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-10184",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "An issue was discovered in HAProxy before 1.8.8. The incoming H2 frame length was checked against the max_frame_size setting instead of being checked against the bufsize. The max_frame_size only applies to outgoing traffic and not to incoming, so if a large enough frame size is advertised in the SETTINGS frame, a wrapped frame will be defragmented into a temporary allocated buffer where the second fragment may overflow the heap by up to 16 kB. It is very unlikely that this can be exploited for code execution given that buffers are very short lived and their addresses not realistically predictable in production, but the likelihood of an immediate crash is absolutely certain.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "1.8.8",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-11469",
+            "severity": "MEDIUM",
+            "score": 5.9,
+            "description": "Incorrect caching of responses to requests including an Authorization header in HAProxy 1.8.0 through 1.8.9 (if cache enabled) allows attackers to achieve information disclosure via an unauthenticated remote request, related to the proto_http.c check_request_for_cacheability function.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_start": "1.8.0",
+            "version_start_op": "ge",
+            "version_end": "1.8.9",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-14645",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "A flaw was discovered in the HPACK decoder of HAProxy, before 1.8.14, that is used for HTTP/2. An out-of-bounds read access in hpack_valid_idx() resulted in a remote crash and denial of service.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "1.8.14",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-20102",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "An out-of-bounds read in dns_validate_dns_response in dns.c was discovered in HAProxy through 1.8.14. Due to a missing check when validating DNS responses, remote attackers might be able read the 16 bytes corresponding to an AAAA record from the non-initialized part of the buffer, possibly accessing anything that was left on the stack, or even past the end of the 8193-byte buffer, depending on the value of accepted_payload_size.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "1.8.14",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-20103",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "An issue was discovered in dns.c in HAProxy through 1.8.14. In the case of a compressed pointer, a crafted packet can trigger infinite recursion by making the pointer point to itself, or create a long chain of valid pointers resulting in stack exhaustion.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "1.8.14",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2019-8953",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "The HAProxy package before 0.59_16 for pfSense has XSS via the desc (aka Description) or table_actionsaclN parameter, related to haproxy_listeners.php and haproxy_listeners_edit.php.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:netgate:haproxy:*:*:*:*:*:pfsense:*:*",
+            "version_end": "0.59_16",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-20615",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "An out-of-bounds read issue was discovered in the HTTP/2 protocol decoder in HAProxy 1.8.x and 1.9.x through 1.9.0 which can result in a crash. The processing of the PRIORITY flag in a HEADERS frame requires 5 extra bytes, and while these bytes are skipped, the total frame length was not re-checked to make sure they were present in the frame.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_start": "1.8.0",
+            "version_start_op": "ge",
+            "version_end": "1.8.19",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2019-11323",
+            "severity": "MEDIUM",
+            "score": 5.9,
+            "description": "HAProxy before 1.9.7 mishandles a reload with rotated keys, which triggers use of uninitialized, and very predictable, HMAC keys. This is related to an include/types/ssl_sock.h error.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_start": "1.9.2",
+            "version_start_op": "ge",
+            "version_end": "1.9.7",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2019-14241",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "HAProxy through 2.0.2 allows attackers to cause a denial of service (ha_panic) via vectors related to htx_manage_client_side_cookies in proto_htx.c.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_start": "1.4",
+            "version_start_op": "ge",
+            "version_end": "1.9.8",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2019-14243",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "headerv2.go in mastercactapus proxyprotocol before 0.0.2, as used in the mastercactapus caddy-proxyprotocol plugin through 0.0.2 for Caddy, allows remote attackers to cause a denial of service (webserver panic and daemon crash) via a crafted HAProxy PROXY v2 request with truncated source/destination address data.",
+            "product": "proxyprotocol",
+            "cpe": "cpe:2.3:a:haproxy:proxyprotocol:*:*:*:*:*:caddy:*:*",
+            "version_end": "0.0.2",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2019-18277",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "A flaw was found in HAProxy before 2.0.6. In legacy mode, messages featuring a transfer-encoding header missing the \"chunked\" value were not being correctly rejected. The impact was limited but if combined with the \"http-reuse always\" setting, it could be used to help construct an HTTP request smuggling attack against a vulnerable component employing a lenient parser that would ignore the content-length header as soon as it saw a transfer-encoding one (even if not entirely valid according to the specification).",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "2.0.6",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2019-19330",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "The HTTP/2 implementation in HAProxy before 2.0.10 mishandles headers, as demonstrated by carriage return (CR, ASCII 0xd), line feed (LF, ASCII 0xa), and the zero character (NUL, ASCII 0x0), aka Intermediary Encapsulation Attacks.",
+            "product": "haproxy",
+            "cpe": "cpe:2.3:a:haproxy:haproxy:*:*:*:*:*:*:*:*",
+            "version_end": "2.0.10",
+            "version_end_op": "lt"
+        }
+    ]
+}

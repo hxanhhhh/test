@@ -1,0 +1,200 @@
+{
+    "keyword": "mariadb",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2012-2122",
+            "severity": "MEDIUM",
+            "score": 5.1,
+            "description": "sql/password.c in Oracle MySQL 5.1.x before 5.1.63, 5.5.x before 5.5.24, and 5.6.x before 5.6.6, and MariaDB 5.1.x before 5.1.62, 5.2.x before 5.2.12, 5.3.x before 5.3.6, and 5.5.x before 5.5.23, when running in certain environments with certain implementations of the memcmp function, allows remote attackers to bypass authentication by repeatedly authenticating with the same incorrect password, which eventually causes a token comparison to succeed due to an improperly-checked return value.",
+            "product": "mysql",
+            "version": "5.1.51",
+            "cpe": "cpe:2.3:a:oracle:mysql:5.1.51:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2012-5611",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "Stack-based buffer overflow in the acl_get function in Oracle MySQL 5.5.19 and other versions through 5.5.28, and 5.1.53 and other versions through 5.1.66, and MariaDB 5.5.2.x before 5.5.28a, 5.3.x before 5.3.11, 5.2.x before 5.2.13 and 5.1.x before 5.1.66, allows remote authenticated users to execute arbitrary code via a long argument to the GRANT FILE command.",
+            "product": "mariadb",
+            "version": "5.1.41",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:5.1.41:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2012-5612",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "Heap-based buffer overflow in Oracle MySQL 5.5.19 and other versions through 5.5.28, and MariaDB 5.5.28a and possibly other versions, allows remote authenticated users to cause a denial of service (memory corruption and crash) and possibly execute arbitrary code, as demonstrated using certain variations of the (1) USE, (2) SHOW TABLES, (3) DESCRIBE, (4) SHOW FIELDS FROM, (5) SHOW COLUMNS FROM, (6) SHOW INDEX FROM, (7) CREATE TABLE, (8) DROP TABLE, (9) ALTER TABLE, (10) DELETE FROM, (11) UPDATE, and (12) SET PASSWORD commands.",
+            "product": "mariadb",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:*:*:*:*:*:*:*:*",
+            "version_start": "5.1.0",
+            "version_start_op": "ge",
+            "version_end": "5.1.67",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2012-5613",
+            "severity": "MEDIUM",
+            "score": 6.0,
+            "description": "MySQL 5.5.19 and possibly other versions, and MariaDB 5.5.28a and possibly other versions, when configured to assign the FILE privilege to users who should not have administrative privileges, allows remote authenticated users to gain privileges by leveraging the FILE privilege to create files as the MySQL administrator. NOTE: the vendor disputes this issue, stating that this is only a vulnerability when the administrator does not follow recommendations in the product's installation documentation. NOTE: it could be argued that this should not be included in CVE because it is a configuration issue.",
+            "product": "mariadb",
+            "version": "5.5.28a",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:5.5.28a:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2012-5614",
+            "severity": "MEDIUM",
+            "score": 4.0,
+            "description": "Oracle MySQL 5.1.67 and earlier and 5.5.29 and earlier, and MariaDB 5.5.28a and possibly other versions, allows remote authenticated users to cause a denial of service (mysqld crash) via a SELECT command with an UpdateXML command containing XML with a large number of unique, nested elements.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_start": "5.1.0",
+            "version_start_op": "ge",
+            "version_end": "5.1.67",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2012-5615",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Oracle MySQL 5.5.38 and earlier, 5.6.19 and earlier, and MariaDB 5.5.28a, 5.3.11, 5.2.13, 5.1.66, and possibly other versions, generates different error messages with different time delays depending on whether a user name exists, which allows remote attackers to enumerate valid usernames.",
+            "product": "mariadb",
+            "version": "5.1.66",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:5.1.66:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2012-4414",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "Multiple SQL injection vulnerabilities in the replication code in Oracle MySQL possibly before 5.5.29, and MariaDB 5.1.x through 5.1.62, 5.2.x through 5.2.12, 5.3.x through 5.3.7, and 5.5.x through 5.5.25, allow remote authenticated users to execute arbitrary SQL commands via vectors related to the binary log.  NOTE: as of 20130116, Oracle has not commented on claims from a downstream vendor that the fix in MySQL 5.5.29 is incomplete.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_end": "5.5.28",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2013-1861",
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "MariaDB 5.5.x before 5.5.30, 5.3.x before 5.3.13, 5.2.x before 5.2.15, and 5.1.x before 5.1.68, and Oracle MySQL 5.1.69 and earlier, 5.5.31 and earlier, and 5.6.11 and earlier allows remote attackers to cause a denial of service (crash) via a crafted geometry feature that specifies a large number of points, which is not properly handled when processing the binary representation of this feature, related to a numeric calculation error.",
+            "product": "mariadb",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:*:*:*:*:*:*:*:*",
+            "version_start": "5.5.0",
+            "version_start_op": "ge",
+            "version_end": "5.5.32",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2012-5627",
+            "severity": "MEDIUM",
+            "score": 4.0,
+            "description": "Oracle MySQL and MariaDB 5.5.x before 5.5.29, 5.3.x before 5.3.12, and 5.2.x before 5.2.14 does not modify the salt during multiple executions of the change_user command within the same connection which makes it easier for remote authenticated users to conduct brute force password guessing attacks.",
+            "product": "mysql",
+            "cpe": "cpe:2.3:a:oracle:mysql:*:*:*:*:*:*:*:*",
+            "version_start": "5.5.0",
+            "version_start_op": "ge",
+            "version_end": "5.5.29",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2013-6403",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "The admin page in ownCloud before 5.0.13 allows remote attackers to bypass intended access restrictions via unspecified vectors, related to MariaDB.",
+            "product": "owncloud",
+            "cpe": "cpe:2.3:a:owncloud:owncloud:*:*:*:*:*:*:*:*",
+            "version_end": "5.0.12",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2014-0001",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Buffer overflow in client/mysql.cc in Oracle MySQL and MariaDB before 5.5.35 allows remote database servers to cause a denial of service (crash) and possibly execute arbitrary code via a long server version string.",
+            "product": "mariadb",
+            "cpe": "cpe:2.3:a:mariadb:mariadb:*:*:*:*:*:*:*:*",
+            "version_end": "5.5.34",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2016-0505",
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via unknown vectors related to Options.",
+            "product": "enterprise_linux_desktop",
+            "version": "7.0",
+            "cpe": "cpe:2.3:o:redhat:enterprise_linux_desktop:7.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0546",
+            "severity": "HIGH",
+            "score": 7.2,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows local users to affect confidentiality, integrity, and availability via unknown vectors related to Client.  NOTE: the previous information is from the January 2016 CPU. Oracle has not commented on third-party claims that these are multiple buffer overflows in the mysqlshow tool that allow remote database servers to have unspecified impact via a long table or database name.",
+            "product": "ubuntu_linux",
+            "version": "12.04",
+            "cpe": "cpe:2.3:o:canonical:ubuntu_linux:12.04:*:*:*:lts:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0596",
+            "severity": "MEDIUM",
+            "score": 4.0,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier and 5.6.27 and earlier and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via vectors related to DML.",
+            "product": "enterprise_linux_desktop",
+            "version": "7.0",
+            "cpe": "cpe:2.3:o:redhat:enterprise_linux_desktop:7.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0597",
+            "severity": "MEDIUM",
+            "score": 4.0,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via unknown vectors related to Optimizer.",
+            "product": "enterprise_linux",
+            "version": "6.0",
+            "cpe": "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0598",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via vectors related to DML.",
+            "product": "leap",
+            "version": "42.1",
+            "cpe": "cpe:2.3:o:opensuse:leap:42.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0600",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via unknown vectors related to InnoDB.",
+            "product": "enterprise_linux",
+            "version": "6.0",
+            "cpe": "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0606",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect integrity via unknown vectors related to encryption.",
+            "product": "debian_linux",
+            "version": "8.0",
+            "cpe": "cpe:2.3:o:debian:debian_linux:8.0:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0608",
+            "severity": "LOW",
+            "score": 3.5,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via vectors related to UDF.",
+            "product": "linux",
+            "version": "7",
+            "cpe": "cpe:2.3:o:oracle:linux:7:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2016-0609",
+            "severity": "LOW",
+            "score": 1.7,
+            "description": "Unspecified vulnerability in Oracle MySQL 5.5.46 and earlier, 5.6.27 and earlier, and 5.7.9 and MariaDB before 5.5.47, 10.0.x before 10.0.23, and 10.1.x before 10.1.10 allows remote authenticated users to affect availability via unknown vectors related to privileges.",
+            "product": "linux",
+            "version": "7",
+            "cpe": "cpe:2.3:o:oracle:linux:7:*:*:*:*:*:*:*"
+        }
+    ]
+}

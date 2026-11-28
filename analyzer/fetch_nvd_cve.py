@@ -12,7 +12,9 @@ Có thể đặt biến môi trường NVD_API_KEY để nâng rate-limit.
 """
 import json
 import os
+import re
 import time
+from urllib.parse import quote
 
 import requests
 
@@ -22,7 +24,45 @@ NVD_RESULTS_KEY = "vulner" "abilities"
 SAVE_DIR = "analyzer/knowledge_base/cve_data"
 os.makedirs(SAVE_DIR, exist_ok=True)
 
-KEYWORDS = ["openssh", "apache", "mysql", "vsftpd", "nginx"]
+# Danh sách service lấy CVE. Phủ bề mặt tấn công hay gặp khi recon/pentest:
+# remote/file, web server/proxy, CSDL/cache, mail, DNS, CMS/app, runtime/thư viện.
+# Giữ keyword ĐƠN TỪ cho khớp NVD keywordSearch và đặt tên file gọn.
+# Thêm service KHÔNG cần sửa code: đặt RAG_KEYWORDS="jenkins,grafana,..." (phân tách
+# bằng dấu phẩy) sẽ GỘP thêm vào danh sách này.
+BASE_KEYWORDS = [
+    # remote / truyền file / chia sẻ
+    "openssh", "vsftpd", "proftpd", "samba",
+    # web server / proxy
+    "apache", "nginx", "tomcat", "lighttpd", "haproxy",
+    # CSDL / cache
+    "mysql", "mariadb", "postgresql", "mongodb", "redis", "memcached",
+    # mail
+    "postfix", "dovecot", "exim",
+    # DNS
+    "dnsmasq",
+    # CMS / ứng dụng web
+    "wordpress", "drupal", "joomla", "jenkins", "phpmyadmin", "gitlab", "grafana",
+    # runtime / thư viện
+    "php", "openssl",
+]
+
+
+def _resolve_keywords():
+    """BASE_KEYWORDS gộp thêm RAG_KEYWORDS (env), lowercase + loại trùng, giữ thứ tự."""
+    extra = os.environ.get("RAG_KEYWORDS", "")
+    merged = list(BASE_KEYWORDS) + [k.strip() for k in extra.split(",")]
+    seen, out = set(), []
+    for k in merged:
+        k = k.strip().lower()
+        if k and k not in seen:
+            seen.add(k)
+            out.append(k)
+    return out
+
+
+KEYWORDS = _resolve_keywords()
+# Số CVE mới nhất lấy mỗi service (NVD resultsPerPage). Chỉnh: RAG_RESULTS_PER_PAGE=40
+RESULTS_PER_PAGE = int(os.environ.get("RAG_RESULTS_PER_PAGE", "20"))
 
 
 def extract_severity(cve_data):
@@ -89,34 +129,65 @@ def parse_cve_item(item):
     return record
 
 
+# NVD giới hạn tốc độ: KHÔNG key ~5 request/30s -> nghỉ ~6s; CÓ key ~50/30s -> ~0.6s.
+_HAS_KEY = bool(os.environ.get("NVD_API_KEY"))
+REQUEST_DELAY = float(os.environ.get("RAG_REQUEST_DELAY", "6" if not _HAS_KEY else "0.8"))
+MAX_RETRIES = int(os.environ.get("RAG_MAX_RETRIES", "4"))
+
+
 def fetch_cve_for_keyword(keyword):
+    """Trả True nếu đã lưu được dữ liệu; có retry khi NVD trả 429/503."""
     print(f"📡 Đang tải dữ liệu CVE cho từ khóa: {keyword}...")
     url = (f"https://services.nvd.nist.gov/rest/json/cves/2.0"
-           f"?keywordSearch={keyword}&resultsPerPage=20")
+           f"?keywordSearch={quote(keyword)}&resultsPerPage={RESULTS_PER_PAGE}")
     headers = {"User-Agent": "SecApp-StudentProject/1.0"}
-    api_key = os.environ.get("NVD_API_KEY")
-    if api_key:
-        headers["apiKey"] = api_key
-    try:
-        response = requests.get(url, headers=headers, timeout=15)
+    if _HAS_KEY:
+        headers["apiKey"] = os.environ["NVD_API_KEY"]
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            response = requests.get(url, headers=headers, timeout=15)
+        except Exception as e:
+            print(f" ❌ Bị lỗi kết nối (lần {attempt}): {e}")
+            if attempt < MAX_RETRIES:
+                time.sleep(REQUEST_DELAY * attempt)
+            continue
+
         if response.status_code == 200:
             data = response.json()
             cve_items = [parse_cve_item(item) for item in data.get(NVD_RESULTS_KEY, [])]
-            output_file = os.path.join(SAVE_DIR, f"cve_{keyword}.json")
+            slug = re.sub(r"[^a-z0-9]+", "_", keyword.lower()).strip("_")
+            output_file = os.path.join(SAVE_DIR, f"cve_{slug}.json")
             with open(output_file, "w", encoding="utf-8") as f:
                 json.dump({"keyword": keyword, "CVE_Items": cve_items}, f,
                           indent=4, ensure_ascii=False)
             with_cpe = sum(1 for c in cve_items if c.get("cpe"))
             print(f" ✅ Đã lưu {len(cve_items)} CVE ({with_cpe} có CPE) vào {output_file}")
-        else:
-            print(f" ❌ Lỗi HTTP {response.status_code} khi tải dữ liệu từ NVD")
-    except Exception as e:
-        print(f" ❌ Bị lỗi kết nối: {e}")
+            return True
+
+        # 429 (rate-limit) / 503 (quá tải) -> chờ rồi thử lại.
+        if response.status_code in (429, 503) and attempt < MAX_RETRIES:
+            wait = response.headers.get("Retry-After")
+            wait = float(wait) if (wait and wait.isdigit()) else REQUEST_DELAY * (attempt + 1) * 2
+            print(f" ⏳ HTTP {response.status_code} (rate-limit) — chờ {wait:.0f}s rồi thử lại "
+                  f"({attempt}/{MAX_RETRIES - 1})...")
+            time.sleep(wait)
+            continue
+
+        print(f" ❌ Lỗi HTTP {response.status_code} khi tải dữ liệu từ NVD")
+        return False
+
+    print(f" ❌ Bỏ qua '{keyword}' sau {MAX_RETRIES} lần thử.")
+    return False
 
 
 if __name__ == "__main__":
     print("--- BẮT ĐẦU TẢI DỮ LIỆU CVE THỰC TẾ TỪ NVD ---")
+    print(f"    {len(KEYWORDS)} service · {RESULTS_PER_PAGE} CVE/service · "
+          f"nghỉ {REQUEST_DELAY}s/req · NVD_API_KEY={'có' if _HAS_KEY else 'KHÔNG'}")
+    ok = 0
     for kw in KEYWORDS:
-        fetch_cve_for_keyword(kw)
-        time.sleep(2)  # tránh NVD rate-limit (nghỉ ít hơn nếu có NVD_API_KEY)
-    print("--- HOÀN THÀNH TẢI CVE ---")
+        if fetch_cve_for_keyword(kw):
+            ok += 1
+        time.sleep(REQUEST_DELAY)
+    print(f"--- HOÀN THÀNH: {ok}/{len(KEYWORDS)} service có dữ liệu ---")

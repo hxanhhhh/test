@@ -1,0 +1,211 @@
+{
+    "keyword": "grafana",
+    "CVE_Items": [
+        {
+            "cve_id": "CVE-2018-12099",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana before 5.2.0-beta1 has XSS vulnerabilities in dashboard links.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "5.1.3",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-0039",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "Juniper Networks Contrail Service Orchestration releases prior to 4.0.0 have Grafana service enabled by default with hardcoded credentials. These credentials allow network based attackers unauthorized access to information stored in Grafana or exploit other weaknesses or vulnerabilities in Grafana.",
+            "product": "contrail_service_orchestration",
+            "cpe": "cpe:2.3:a:juniper:contrail_service_orchestration:*:*:*:*:*:*:*:*",
+            "version_end": "4.0.0",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-15727",
+            "severity": "CRITICAL",
+            "score": 9.8,
+            "description": "Grafana 2.x, 3.x, and 4.x before 4.6.4 and 5.x before 5.2.3 allows authentication bypass because an attacker can generate a valid \"remember me\" cookie knowing only a username of an LDAP or OAuth user.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_start": "2.0.0",
+            "version_start_op": "ge",
+            "version_end": "2.1.2",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2018-19039",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "Grafana before 4.6.5 and 5.x before 5.3.3 allows remote authenticated users to read arbitrary files by leveraging Editor or Admin permissions.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "4.6.5",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-1000816",
+            "severity": "MEDIUM",
+            "score": 5.4,
+            "description": "Grafana version confirmed for 5.2.4 and 5.3.0 contains a Cross Site Scripting (XSS) vulnerability in Influxdb and Graphite query editor that can result in Running arbitrary js code in victims browser.. This attack appear to be exploitable via Authenticated user must click on the input field where the payload was previously inserted..",
+            "product": "grafana",
+            "version": "5.2.4",
+            "cpe": "cpe:2.3:a:grafana:grafana:5.2.4:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2015-9282",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "The Pie Chart Panel plugin through 2019-01-02 for Grafana is vulnerable to XSS via legend data or tooltip data. When a chart is included in a Grafana dashboard, this vulnerability could allow an attacker to gain remote unauthenticated access to the dashboard.",
+            "product": "piechart-panel",
+            "cpe": "cpe:2.3:a:grafana:piechart-panel:*:*:*:*:*:grafana:*:*",
+            "version_end": "1.3.4",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2019-13068",
+            "severity": "MEDIUM",
+            "score": 5.4,
+            "description": "public/app/features/panel/panel_ctrl.ts in Grafana before 6.2.5 allows HTML Injection in panel drilldown links (via the Title or url field).",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "6.2.5",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2019-15043",
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "In Grafana 2.x through 6.x before 6.3.4, parts of the HTTP API allow unauthenticated use. This makes it possible to run a denial of service attack against the server running Grafana.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_start": "2.0.0",
+            "version_start_op": "ge",
+            "version_end": "5.4.5",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2019-15635",
+            "severity": "MEDIUM",
+            "score": 4.9,
+            "description": "An issue was discovered in Grafana 5.4.0. Passwords for data sources used by Grafana (e.g., MySQL) are not encrypted. An admin user can reveal passwords for any data source by pressing the \"Save and test\" button within a data source's settings menu. When watching the transaction with Burp Proxy, the password for the data source is revealed and sent to the server. From a browser, a prompt to save the credentials is generated, and the password can be revealed by simply checking the \"Show password\" box.",
+            "product": "grafana",
+            "version": "5.4.0",
+            "cpe": "cpe:2.3:a:grafana:grafana:5.4.0:-:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-9090",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "CoreOS Tectonic 1.7.x and 1.8.x before 1.8.7-tectonic.2 deploys the Grafana web application using default credentials (admin/admin) for the administrator account located at grafana-credentials secret. This occurs because CoreOS does not randomize the administrative password to later be configured by Tectonic administrators. An attacker can insert an XSS payload into the dashboards.",
+            "product": "tectonic",
+            "cpe": "cpe:2.3:a:redhat:tectonic:*:*:*:*:*:*:*:*",
+            "version_start": "1.7.1-tectonic.1",
+            "version_start_op": "ge",
+            "version_end": "1.8.7-tectonic.2",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2020-10092",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "GitLab 12.1 through 12.8.1 allows XSS. A cross-site scripting vulnerability was present in a particular view relating to the Grafana integration.",
+            "product": "gitlab",
+            "cpe": "cpe:2.3:a:gitlab:gitlab:*:*:*:*:community:*:*:*",
+            "version_start": "12.1.0",
+            "version_start_op": "ge",
+            "version_end": "12.8.1",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2020-10791",
+            "severity": "MEDIUM",
+            "score": 6.5,
+            "description": "app/Plugin/GrafanaModule/Controller/GrafanaConfigurationController.php in openITCOCKPIT before 3.7.3 allows remote authenticated users to trigger outbound TCP requests (aka SSRF) via the Test Connection feature (aka testGrafanaConnection) of the Grafana Module.",
+            "product": "openitcockpit",
+            "cpe": "cpe:2.3:a:it-novum:openitcockpit:*:*:*:*:*:*:*:*",
+            "version_end": "3.7.3",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2020-12245",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana before 6.7.3 allows table-panel XSS via column.title or cellLinkTooltip.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "6.7.3",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2020-12052",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana version < 6.7.3 is vulnerable for annotation popup XSS.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "6.7.3",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2020-12458",
+            "severity": "MEDIUM",
+            "score": 5.5,
+            "description": "An information-disclosure flaw was found in Grafana through 6.7.3. The database directory /var/lib/grafana and database file /var/lib/grafana/grafana.db are world readable. This can result in exposure of sensitive information (e.g., cleartext or encrypted datasource passwords).",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "6.7.3",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2020-12459",
+            "severity": "MEDIUM",
+            "score": 5.5,
+            "description": "In certain Red Hat packages for Grafana 6.x through 6.3.6, the configuration files /etc/grafana/grafana.ini and /etc/grafana/ldap.toml (which contain a secret_key and a bind_password) are world readable.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_start": "6.0.0",
+            "version_start_op": "ge",
+            "version_end": "6.3.6",
+            "version_end_op": "le"
+        },
+        {
+            "cve_id": "CVE-2020-13429",
+            "severity": "MEDIUM",
+            "score": 5.4,
+            "description": "legend.ts in the piechart-panel (aka Pie Chart Panel) plugin before 1.5.0 for Grafana allows XSS via the Values Header (aka legend header) option.",
+            "product": "piechart-panel",
+            "cpe": "cpe:2.3:a:grafana:piechart-panel:*:*:*:*:*:grafana:*:*",
+            "version_end": "1.5.0",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2020-13430",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana before 7.0.0 allows tag value XSS via the OpenTSDB datasource.",
+            "product": "grafana",
+            "cpe": "cpe:2.3:a:grafana:grafana:*:*:*:*:*:*:*:*",
+            "version_end": "7.0.0",
+            "version_end_op": "lt"
+        },
+        {
+            "cve_id": "CVE-2018-18623",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana 5.3.1 has XSS via the \"Dashboard > Text Panel\" screen. NOTE: this issue exists because of an incomplete fix for CVE-2018-12099.",
+            "product": "grafana",
+            "version": "5.3.1",
+            "cpe": "cpe:2.3:a:grafana:grafana:5.3.1:*:*:*:*:*:*:*"
+        },
+        {
+            "cve_id": "CVE-2018-18624",
+            "severity": "MEDIUM",
+            "score": 6.1,
+            "description": "Grafana 5.3.1 has XSS via a column style on the \"Dashboard > Table Panel\" screen. NOTE: this issue exists because of an incomplete fix for CVE-2018-12099.",
+            "product": "grafana",
+            "version": "5.3.1",
+            "cpe": "cpe:2.3:a:grafana:grafana:5.3.1:*:*:*:*:*:*:*"
+        }
+    ]
+}

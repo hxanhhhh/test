@@ -3,123 +3,228 @@
     "CVE_Items": [
         {
             "cve_id": "CVE-2009-2629",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Buffer underflow in src/http/ngx_http_parse.c in nginx 0.1.0 through 0.5.37, 0.6.x before 0.6.39, 0.7.x before 0.7.62, and 0.8.x before 0.8.15 allows remote attackers to execute arbitrary code via crafted HTTP requests."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Buffer underflow in src/http/ngx_http_parse.c in nginx 0.1.0 through 0.5.37, 0.6.x before 0.6.39, 0.7.x before 0.7.62, and 0.8.x before 0.8.15 allows remote attackers to execute arbitrary code via crafted HTTP requests.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.1.0",
+            "version_start_op": "ge",
+            "version_end": "0.5.38",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2009-3896",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "src/http/ngx_http_parse.c in nginx (aka Engine X) 0.1.0 through 0.4.14, 0.5.x before 0.5.38, 0.6.x before 0.6.39, 0.7.x before 0.7.62, and 0.8.x before 0.8.14 allows remote attackers to cause a denial of service (NULL pointer dereference and worker process crash) via a long URI."
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "src/http/ngx_http_parse.c in nginx (aka Engine X) 0.1.0 through 0.4.14, 0.5.x before 0.5.38, 0.6.x before 0.6.39, 0.7.x before 0.7.62, and 0.8.x before 0.8.14 allows remote attackers to cause a denial of service (NULL pointer dereference and worker process crash) via a long URI.",
+            "product": "nginx",
+            "version": "0.1.0",
+            "cpe": "cpe:2.3:a:f5:nginx:0.1.0:*:*:*:*:*:*:*"
         },
         {
             "cve_id": "CVE-2009-3898",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Directory traversal vulnerability in src/http/modules/ngx_http_dav_module.c in nginx (aka Engine X) before 0.7.63, and 0.8.x before 0.8.17, allows remote authenticated users to create or overwrite arbitrary files via a .. (dot dot) in the Destination HTTP header for the WebDAV (1) COPY or (2) MOVE method."
+            "severity": "MEDIUM",
+            "score": 4.9,
+            "description": "Directory traversal vulnerability in src/http/modules/ngx_http_dav_module.c in nginx (aka Engine X) before 0.7.63, and 0.8.x before 0.8.17, allows remote authenticated users to create or overwrite arbitrary files via a .. (dot dot) in the Destination HTTP header for the WebDAV (1) COPY or (2) MOVE method.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_end": "0.7.62",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2009-4487",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx 0.7.64 writes data to a log file without sanitizing non-printable characters, which might allow remote attackers to modify a window's title, or possibly execute arbitrary commands or overwrite files, via an HTTP request containing an escape sequence for a terminal emulator."
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "nginx 0.7.64 writes data to a log file without sanitizing non-printable characters, which might allow remote attackers to modify a window's title, or possibly execute arbitrary commands or overwrite files, via an HTTP request containing an escape sequence for a terminal emulator.",
+            "product": "nginx",
+            "version": "0.7.64",
+            "cpe": "cpe:2.3:a:f5:nginx:0.7.64:*:*:*:*:*:*:*"
         },
         {
             "cve_id": "CVE-2010-2263",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx 0.8 before 0.8.40 and 0.7 before 0.7.66, when running on Windows, allows remote attackers to obtain source code or unparsed content of arbitrary files under the web document root by appending ::$DATA to the URI."
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "nginx 0.8 before 0.8.40 and 0.7 before 0.7.66, when running on Windows, allows remote attackers to obtain source code or unparsed content of arbitrary files under the web document root by appending ::$DATA to the URI.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.7.52",
+            "version_start_op": "ge",
+            "version_end": "0.7.66",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2010-2266",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx 0.8.36 allows remote attackers to cause a denial of service (crash) via certain encoded directory traversal sequences that trigger memory corruption, as demonstrated using the \"%c0.%c0.\" sequence."
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "nginx 0.8.36 allows remote attackers to cause a denial of service (crash) via certain encoded directory traversal sequences that trigger memory corruption, as demonstrated using the \"%c0.%c0.\" sequence.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.7.52",
+            "version_start_op": "ge",
+            "version_end": "0.7.67",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2011-4315",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Heap-based buffer overflow in compression-pointer processing in core/ngx_resolver.c in nginx before 1.0.10 allows remote resolvers to cause a denial of service (daemon crash) or possibly have unspecified other impact via a long response."
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Heap-based buffer overflow in compression-pointer processing in core/ngx_resolver.c in nginx before 1.0.10 allows remote resolvers to cause a denial of service (daemon crash) or possibly have unspecified other impact via a long response.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.6.18",
+            "version_start_op": "ge",
+            "version_end": "1.0.10",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2012-1180",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Use-after-free vulnerability in nginx before 1.0.14 and 1.1.x before 1.1.17 allows remote HTTP servers to obtain sensitive information from process memory via a crafted backend response, in conjunction with a client request."
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "Use-after-free vulnerability in nginx before 1.0.14 and 1.1.x before 1.1.17 allows remote HTTP servers to obtain sensitive information from process memory via a crafted backend response, in conjunction with a client request.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.1.0",
+            "version_start_op": "ge",
+            "version_end": "1.0.14",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2012-2089",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Buffer overflow in ngx_http_mp4_module.c in the ngx_http_mp4_module module in nginx 1.0.7 through 1.0.14 and 1.1.3 through 1.1.18, when the mp4 directive is used, allows remote attackers to cause a denial of service (memory overwrite) or possibly execute arbitrary code via a crafted MP4 file."
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "Buffer overflow in ngx_http_mp4_module.c in the ngx_http_mp4_module module in nginx 1.0.7 through 1.0.14 and 1.1.3 through 1.1.18, when the mp4 directive is used, allows remote attackers to cause a denial of service (memory overwrite) or possibly execute arbitrary code via a crafted MP4 file.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "1.0.7",
+            "version_start_op": "ge",
+            "version_end": "1.0.14",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2011-4963",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx/Windows 1.3.x before 1.3.1 and 1.2.x before 1.2.1 allows remote attackers to bypass intended access restrictions and access restricted files via (1) a trailing . (dot) or (2) certain \"$index_allocation\" sequences in a request."
+            "severity": "MEDIUM",
+            "score": 5.0,
+            "description": "nginx/Windows 1.3.x before 1.3.1 and 1.2.x before 1.2.1 allows remote attackers to bypass intended access restrictions and access restricted files via (1) a trailing . (dot) or (2) certain \"$index_allocation\" sequences in a request.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.7.52",
+            "version_start_op": "ge",
+            "version_end": "1.2.1",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2012-3380",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Directory traversal vulnerability in naxsi-ui/nx_extract.py in the Naxsi module before 0.46-1 for Nginx allows local users to read arbitrary files via unspecified vectors."
+            "severity": "LOW",
+            "score": 2.1,
+            "description": "Directory traversal vulnerability in naxsi-ui/nx_extract.py in the Naxsi module before 0.46-1 for Nginx allows local users to read arbitrary files via unspecified vectors.",
+            "product": "naxsi",
+            "cpe": "cpe:2.3:a:wargio:naxsi:*:*:*:*:*:*:*:*",
+            "version_end": "0.46",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2013-2028",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "The ngx_http_parse_chunked function in http/ngx_http_parse.c in nginx 1.3.9 through 1.4.0 allows remote attackers to cause a denial of service (crash) and execute arbitrary code via a chunked Transfer-Encoding request with a large chunk size, which triggers an integer signedness error and a stack-based buffer overflow."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The ngx_http_parse_chunked function in http/ngx_http_parse.c in nginx 1.3.9 through 1.4.0 allows remote attackers to cause a denial of service (crash) and execute arbitrary code via a chunked Transfer-Encoding request with a large chunk size, which triggers an integer signedness error and a stack-based buffer overflow.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "1.3.9",
+            "version_start_op": "ge",
+            "version_end": "1.4.0",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2013-2070",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "http/modules/ngx_http_proxy_module.c in nginx 1.1.4 through 1.2.8 and 1.3.0 through 1.4.0, when proxy_pass is used with untrusted HTTP servers, allows remote attackers to cause a denial of service (crash) and obtain sensitive information from worker process memory via a crafted proxy response, a similar vulnerability to CVE-2013-2028."
+            "severity": "MEDIUM",
+            "score": 5.8,
+            "description": "http/modules/ngx_http_proxy_module.c in nginx 1.1.4 through 1.2.8 and 1.3.0 through 1.4.0, when proxy_pass is used with untrusted HTTP servers, allows remote attackers to cause a denial of service (crash) and obtain sensitive information from worker process memory via a crafted proxy response, a similar vulnerability to CVE-2013-2028.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "1.1.4",
+            "version_start_op": "ge",
+            "version_end": "1.2.8",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2013-0337",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "The default configuration of nginx, possibly 1.3.13 and earlier, uses world-readable permissions for the (1) access.log and (2) error.log files, which allows local users to obtain sensitive information by reading the files."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The default configuration of nginx, possibly 1.3.13 and earlier, uses world-readable permissions for the (1) access.log and (2) error.log files, which allows local users to obtain sensitive information by reading the files.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_end": "1.3.13",
+            "version_end_op": "le"
         },
         {
             "cve_id": "CVE-2013-4547",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx 0.8.41 through 1.4.3 and 1.5.x before 1.5.7 allows remote attackers to bypass intended restrictions via an unescaped space character in a URI."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "nginx 0.8.41 through 1.4.3 and 1.5.x before 1.5.7 allows remote attackers to bypass intended restrictions via an unescaped space character in a URI.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.8.41",
+            "version_start_op": "ge",
+            "version_end": "1.4.4",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2014-0133",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "Heap-based buffer overflow in the SPDY implementation in nginx 1.3.15 before 1.4.7 and 1.5.x before 1.5.12 allows remote attackers to execute arbitrary code via a crafted request."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "Heap-based buffer overflow in the SPDY implementation in nginx 1.3.15 before 1.4.7 and 1.5.x before 1.5.12 allows remote attackers to execute arbitrary code via a crafted request.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "1.3.15",
+            "version_start_op": "ge",
+            "version_end": "1.4.7",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2014-0088",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "The SPDY implementation in the ngx_http_spdy_module module in nginx 1.5.10 before 1.5.11, when running on a 32-bit platform, allows remote attackers to execute arbitrary code via a crafted request."
+            "severity": "HIGH",
+            "score": 7.5,
+            "description": "The SPDY implementation in the ngx_http_spdy_module module in nginx 1.5.10 before 1.5.11, when running on a 32-bit platform, allows remote attackers to execute arbitrary code via a crafted request.",
+            "product": "nginx",
+            "version": "1.5.10",
+            "cpe": "cpe:2.3:a:f5:nginx:1.5.10:*:*:*:*:*:*:*"
         },
         {
             "cve_id": "CVE-2014-3616",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "nginx 0.5.6 through 1.7.4, when using the same shared ssl_session_cache or ssl_session_ticket_key for multiple servers, can reuse a cached SSL session for an unrelated context, which allows remote attackers with certain privileges to conduct \"virtual host confusion\" attacks."
+            "severity": "MEDIUM",
+            "score": 4.3,
+            "description": "nginx 0.5.6 through 1.7.4, when using the same shared ssl_session_cache or ssl_session_ticket_key for multiple servers, can reuse a cached SSL session for an unrelated context, which allows remote attackers with certain privileges to conduct \"virtual host confusion\" attacks.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.5.6",
+            "version_start_op": "ge",
+            "version_end": "1.6.2",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2014-3556",
-            "severity": "UNKNOWN",
-            "score": 0.0,
-            "description": "The STARTTLS implementation in mail/ngx_mail_smtp_handler.c in the SMTP proxy in nginx 1.5.x and 1.6.x before 1.6.1 and 1.7.x before 1.7.4 does not properly restrict I/O buffering, which allows man-in-the-middle attackers to insert commands into encrypted SMTP sessions by sending a cleartext command that is processed after TLS is in place, related to a \"plaintext command injection\" attack, a similar issue to CVE-2011-0411."
+            "severity": "MEDIUM",
+            "score": 6.8,
+            "description": "The STARTTLS implementation in mail/ngx_mail_smtp_handler.c in the SMTP proxy in nginx 1.5.x and 1.6.x before 1.6.1 and 1.7.x before 1.7.4 does not properly restrict I/O buffering, which allows man-in-the-middle attackers to insert commands into encrypted SMTP sessions by sending a cleartext command that is processed after TLS is in place, related to a \"plaintext command injection\" attack, a similar issue to CVE-2011-0411.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "1.5.6",
+            "version_start_op": "ge",
+            "version_end": "1.6.1",
+            "version_end_op": "lt"
         },
         {
             "cve_id": "CVE-2016-0742",
             "severity": "HIGH",
             "score": 7.5,
-            "description": "The resolver in nginx before 1.8.1 and 1.9.x before 1.9.10 allows remote attackers to cause a denial of service (invalid pointer dereference and worker process crash) via a crafted UDP DNS response."
+            "description": "The resolver in nginx before 1.8.1 and 1.9.x before 1.9.10 allows remote attackers to cause a denial of service (invalid pointer dereference and worker process crash) via a crafted UDP DNS response.",
+            "product": "nginx",
+            "cpe": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+            "version_start": "0.6.18",
+            "version_start_op": "ge",
+            "version_end": "1.8.1",
+            "version_end_op": "lt"
         }
     ]
 }
