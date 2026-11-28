@@ -19,12 +19,15 @@ analyzer/        App chính:
                    lọc CVE grounded chống "ảo")
   active_scan.py   Quét chủ động XSS/SQLi, GIỚI HẠN host nội bộ, payload benign
   parse_nmap.py    Parser Nmap XML
-  fetch_nvd_cve.py Tải CVE thật từ NVD (kèm product/version/CPE + khoảng phiên bản)
+  fetch_nvd_cve.py Tải CVE thật từ NVD (28 service mặc định, kèm product/version/CPE
+                   + khoảng phiên bản; tự giãn nhịp + retry khi dính rate-limit 429)
   rebuild_rag.py   Nạp knowledge_base/ vào ChromaDB (2 collection)
   knowledge_base/  Dữ liệu CVE (.json) + cẩm nang dịch vụ (.md)
 core_agent/      security_engine (trinh sát thụ động + RAG)
 browser_tools/   MCP server độc lập: 7 tool trình duyệt có giới hạn scope
-scripts/         run_all.sh, benchmark_lab.py, make_report.py, demo_*, smoke_lab.py
+scripts/         run_all.sh, update_rag.sh (cập nhật RAG an toàn),
+                 install_rag_cron.sh (lịch tuần), benchmark_lab.py, make_report.py,
+                 demo_*, smoke_lab.py
 ```
 
 ## Cài đặt
@@ -40,6 +43,10 @@ python manage.py migrate
 
 SQLite lưu tại `db.sqlite3`; kho vector tại `chroma_data/`.
 
+Cấu hình cục bộ (tùy chọn): sao chép `.env.example` → `.env` để đặt `NVD_API_KEY`
+(xin miễn phí tại <https://nvd.nist.gov/developers/request-an-api-key>) và các biến
+tinh chỉnh RAG (`RAG_KEYWORDS`, `RAG_RESULTS_PER_PAGE`). `.env` đã được `.gitignore`.
+
 ## Ollama (LLM cục bộ)
 
 ```bash
@@ -50,12 +57,38 @@ ollama pull qwen2.5-coder:3b # hoặc model mạnh hơn: qwen2.5:7b-instruct
 Đổi model không cần sửa code: đặt biến môi trường `OLLAMA_MODEL`. Cấu hình khác:
 `OLLAMA_URL`, `CHROMA_PATH` (mặc định trong `core/settings.py`).
 
-## Nạp RAG (CVE + hướng dẫn)
+## Nạp & cập nhật RAG (CVE + hướng dẫn)
+
+Cập nhật tay (2 bước):
 
 ```bash
-python -m analyzer.fetch_nvd_cve   # tải CVE thật từ NVD (cần mạng; đặt NVD_API_KEY để đỡ rate-limit)
+python -m analyzer.fetch_nvd_cve   # tải CVE thật từ NVD (28 service mặc định, cần mạng)
 python -m analyzer.rebuild_rag     # nạp vào collection_cve + collection_service_guide
 ```
+
+Hoặc một lệnh an toàn cho chạy nền: backup → fetch → kiểm tra toàn vẹn (file CVE nào
+rỗng/hỏng do NVD lỗi thì khôi phục từ backup) → rebuild; có khóa chống chạy chồng và
+ghi log vào `logs/update_rag.log`:
+
+```bash
+bash scripts/update_rag.sh
+```
+
+**Tự động cập nhật hằng tuần** (cron, mặc định Chủ nhật 03:00):
+
+```bash
+bash scripts/install_rag_cron.sh                              # cài lịch tuần
+CRON_SCHEDULE="0 4 * * 1" bash scripts/install_rag_cron.sh    # đổi lịch (vd 4h T2)
+bash scripts/install_rag_cron.sh --uninstall                 # gỡ lịch
+```
+
+> Cron chỉ chạy khi máy đang bật đúng giờ hẹn và **không chạy bù** nếu lúc đó máy
+> tắt. Máy hay tắt thì dùng systemd timer `Persistent=true` hoặc `anacron` để chạy bù.
+
+Danh sách 28 service nằm ở `BASE_KEYWORDS` trong `fetch_nvd_cve.py`; thêm service
+**không cần sửa code** bằng biến `RAG_KEYWORDS="elasticsearch,apache-struts"`. Không
+có `NVD_API_KEY` thì fetch tự giãn nhịp ~6s/request và retry khi dính 429; có key thì
+~0.8s/request (nhanh và ít nghẽn hơn).
 
 Chạy lại `rebuild_rag` sẽ tạo lại 2 collection. CVE từ RAG chỉ là tham khảo; khớp
 phiên bản/CPE **không** đồng nghĩa máy đã bị lỗ hổng (finding ghi rõ độ tin cậy).
