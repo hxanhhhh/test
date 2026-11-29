@@ -53,3 +53,6 @@ chroma_db/
 
 # Log cập nhật RAG định kỳ
 /logs/
+
+# Thư mục báo cáo đồ án (DOCX, PDF, hình)
+docs/
