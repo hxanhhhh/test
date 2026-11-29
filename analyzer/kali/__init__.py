@@ -1,10 +1,15 @@
-"""Gói công cụ bảo mật Kali, tổ chức theo NHÓM giống Kali_MCP nhưng chạy trong
-web_sec_test. Mỗi nhóm có register(reg, client); build_registry() gom tất cả.
+"""Gói công cụ bảo mật Kali — hai chế độ:
+
+1. **MCP** (mặc định): ``build_mcp_registry()`` → kết nối Kali MCP Server qua
+   giao thức MCP/SSE. Tool được định nghĩa JSON Schema trên server.
+
+2. **Legacy HTTP**: ``build_registry()`` → gọi ``POST /api/command`` với lệnh
+   shell thô. Giữ lại cho tương thích ngược.
 
 Dùng:
-    from analyzer.kali import build_registry
-    reg = build_registry()                 # KALI_URL từ môi trường
-    reg.list()                             # liệt kê tool
+    from analyzer.kali import build_mcp_registry
+    reg = build_mcp_registry()             # KALI_URL từ môi trường
+    reg.list()                             # liệt kê tool (từ MCP Server)
     reg.call("sqlmap", url="...", cookie="...")
 """
 from analyzer.kali.registry import ToolRegistry
@@ -18,6 +23,7 @@ from analyzer.kali.ssl_tls import register as register_ssl_tls
 
 
 def build_registry(client=None):
+    """Legacy: registry nội bộ + KaliClient HTTP."""
     from analyzer.kali.client import KaliClient
     reg = ToolRegistry(client or KaliClient())
     register_recon_osint(reg, reg.client)
@@ -28,3 +34,10 @@ def build_registry(client=None):
     register_passwords_auth(reg, reg.client)
     register_ssl_tls(reg, reg.client)
     return reg
+
+
+def build_mcp_registry(url=None):
+    """MCP: kết nối Kali MCP Server, trả registry tương thích."""
+    from analyzer.kali.mcp_client import KaliMCPClient, MCPToolRegistry
+    client = KaliMCPClient(url=url)
+    return MCPToolRegistry(client)
