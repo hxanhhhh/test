@@ -5,7 +5,8 @@ nên không cần migration mới và kết quả Kali vào chung báo cáo vớ
 """
 from django.utils import timezone
 
-from analyzer.models import SecurityScan, TargetAsset, Service, SecurityFinding
+from analyzer.models import (SecurityScan, TargetAsset, Service, SecurityFinding,
+                             ChecklistResult)
 
 # orchestrator dùng 'Critical/High/Medium/Low/Info' -> model dùng chữ thường.
 SEV_MAP = {"critical": SecurityFinding.Severity.CRITICAL,
@@ -75,4 +76,30 @@ def save_orchestrator_result(project, result, run_cve=True):
             scan.cve_stats = match_cves_for_scan(scan)
         except Exception as exc:  # noqa: BLE001
             scan.cve_stats = {"error": str(exc)}
+    return scan
+
+
+def save_checklist_result(project, target, mode, checklist, url=""):
+    """Lưu kết quả một phiên CHECKLIST (sau đăng nhập) thành SecurityScan +
+    nhiều ChecklistResult. Trả về scan đã lưu để bên gọi gắn link."""
+    counts = checklist.get("summary", {}) or {}
+    status = (SecurityScan.Status.PARTIAL
+              if counts.get("EXECUTION_ERROR") else SecurityScan.Status.COMPLETED)
+    now = timezone.now()
+    scan = SecurityScan.objects.create(
+        project=project, target=(target or url or "")[:255], status=status,
+        scan_method=f"checklist-{mode or 'auth'}", started_at=now, finished_at=now,
+    )
+    for it in checklist.get("items", []) or []:
+        ChecklistResult.objects.create(
+            scan=scan,
+            item_id=str(it.get("id", ""))[:50],
+            item_name=str(it.get("name", ""))[:255],
+            owasp=str(it.get("owasp", ""))[:20],
+            tool=str(it.get("tool", ""))[:100],
+            status=it.get("status", ChecklistResult.Status.NOT_DETECTED),
+            evidence=(it.get("evidence") or "")[:4000],
+            recommendation=(it.get("recommendation") or "")[:2000],
+            command=(it.get("command") or "")[:2000],
+        )
     return scan

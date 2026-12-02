@@ -5,9 +5,10 @@ import shlex
 from analyzer.kali.base import guard, blocked, finding
 
 NAME = "dalfox"
-# --worker 5 + --delay 50 (ms): giảm đồng thời để không làm target (SPA/Node)
-# quá tải và chết giữa chừng. Trước đây --worker 20 góp phần làm Juice Shop crash.
-OPTS = "--silence --no-color --skip-bav --worker 5 --delay 50 --timeout 10"
+# Cờ cho dalfox v3.3.0 (bản viết lại — khác v2): --silence chỉ in PoC, --workers giảm
+# đồng thời để không làm target quá tải, --timeout theo giây. (v2 cũ dùng --worker/
+# --delay/--skip-bav/--no-color đã bị v3 loại bỏ -> gây lỗi "unexpected argument".)
+OPTS = "--silence --workers 5 --timeout 10"
 
 
 def _parse(stdout):
@@ -39,13 +40,11 @@ def register(reg, client):
             if not guard(t):
                 return blocked(NAME, t)
 
-        cookie_flag = f" --cookie {shlex.quote(cookie)}" if cookie else ""
-        if len(targets) > 1:
-            tmp = "/tmp/wst_dalfox_targets.txt"
-            write = f"printf %s {shlex.quote(chr(10).join(targets))} > {tmp}"
-            cmd = f"{write} && dalfox file {tmp} {OPTS}{cookie_flag}"
-        else:
-            cmd = f"dalfox url {shlex.quote(targets[0])} {OPTS}{cookie_flag}"
+        # dalfox v3: 'dalfox url [TARGET]...' nhận NHIỀU URL positional -> không cần
+        # file tạm. Cookie dùng --cookies (số nhiều) ở v3.
+        cookie_flag = f" --cookies {shlex.quote(cookie)}" if cookie else ""
+        quoted = " ".join(shlex.quote(t) for t in targets)
+        cmd = f"dalfox url {quoted} {OPTS}{cookie_flag}"
 
         res = client.run(cmd, timeout=360)
         stdout = res.get("stdout", "") or ""

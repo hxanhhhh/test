@@ -131,9 +131,23 @@ OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://localhost:11434/api/generate')
 OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'qwen2.5:7b-instruct')
 CHROMA_PATH = os.environ.get('CHROMA_PATH', str(BASE_DIR / 'chroma_data'))
 
-# Máy Kali (MCP-Kali-Server). Django chạy máy chính, Kali là VM riêng -> đặt IP VM.
-# Ví dụ: export KALI_URL=http://192.168.56.10:5000
-KALI_URL = os.environ.get('KALI_URL', 'http://192.168.56.10:5000')
-# Host mà KALI vào được để quét lab (socat forward 192.168.56.1 -> 127.0.0.1 trên máy chính).
-# Agent đăng nhập qua 127.0.0.1, nhưng Kali phải quét qua host này.
-KALI_LAB_HOST = os.environ.get('KALI_LAB_HOST', '192.168.56.1')
+# Máy Kali (server gia cố kali_vm/server.py). Khuyến nghị: bind Kali ở 127.0.0.1 rồi
+# mở SSH tunnel từ backend (ssh -fN -L 5000:127.0.0.1:5000 kali@<ip-kali>) và đặt
+# KALI_URL=http://127.0.0.1:5000. Gọi trực tiếp thì KALI_URL=http://<ip-kali>:5000.
+KALI_URL = os.environ.get('KALI_URL', 'http://127.0.0.1:5000')
+# Token xác thực /api/command — đặt GIỐNG biến KALI_API_TOKEN trên máy Kali (qua .env).
+KALI_API_TOKEN = os.environ.get('KALI_API_TOKEN', '')
+# Host mà KALI dùng để CHẠM tới lab. Backend (agent/engine) mở trang qua loopback
+# 127.0.0.1, còn Kali (VM riêng) quét qua địa chỉ host nhìn thấy được — đặt qua .env.
+# Dùng làm FALLBACK cho cổng không khai báo trong KALI_LAB_MAP.
+KALI_LAB_HOST = os.environ.get('KALI_LAB_HOST', '127.0.0.1')
+# Ánh xạ CỔNG lab -> host mà Kali chạm được, khi DVWA/Juice ở địa chỉ KHÁC NHAU từ Kali.
+# Dạng "port=host,port=host", vd: KALI_LAB_MAP="4280=172.28.245.115,3000=127.0.0.1".
+# Trống -> _to_kali_url dùng KALI_LAB_HOST như cũ (tương thích ngược).
+_kali_lab_map = {}
+for _pair in os.environ.get('KALI_LAB_MAP', '').split(','):
+    if '=' in _pair:
+        _p, _h = _pair.split('=', 1)
+        if _p.strip() and _h.strip():
+            _kali_lab_map[_p.strip()] = _h.strip()
+KALI_LAB_MAP = _kali_lab_map

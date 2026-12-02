@@ -5,6 +5,28 @@
 <h1>Scan #{{ scan.pk }} — {{ scan.target }}</h1>
 <p>Trạng thái: {{ scan.status }} · Phương thức: {{ scan.scan_method }}</p>
 <form method="post" action="{% url 'scan_analyze' scan.pk %}">{% csrf_token %}<button>Đánh giá rủi ro bằng AI</button></form>
+{% if scan.checklist_results.all %}
+<section>
+  <h2><i class="bi bi-list-check"></i> Checklist bảo mật sau đăng nhập</h2>
+  <table>
+    <tr><th>Mục kiểm tra</th><th>Công cụ</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+    {% for r in scan.checklist_results.all %}
+    <tr>
+      <td><strong>{{ r.item_name }}</strong></td>
+      <td>{{ r.tool }}</td>
+      <td><span class="chk-{{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td><div style="max-width:460px">{{ r.evidence|truncatechars:300 }}{% if r.recommendation %}<br><small class="muted">Khắc phục: {{ r.recommendation }}</small>{% endif %}</div></td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<style>
+.chk-DETECTED{color:#ef4444;font-weight:700}
+.chk-NOT_DETECTED{color:#34d399;font-weight:700}
+.chk-INSUFFICIENT_EVIDENCE{color:#fbbf24;font-weight:700}
+.chk-EXECUTION_ERROR{color:#94a3b8;font-weight:700}
+</style>
+{% endif %}
 {% for asset in assets %}
 <section><h2>{{ asset.ip_address }} {{ asset.hostname|default:'' }}</h2><p>{{ asset.os_info|default:'' }}</p>
 {% for service in asset.services.all %}

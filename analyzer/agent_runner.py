@@ -446,6 +446,59 @@ class FunctionalAgent:
                         reason=reason, step_status="PASS" if ok else "FAIL")
         return {"status": "PASS" if ok else "FAIL", "goal": goal, "results": [step]}
 
+    def _pick_link(self, intent, links, cur_url=None):
+        """Cho LLM chọn 1 link KHỚP Ý ĐỊNH nhất (suy luận ngữ nghĩa, hiểu phủ định).
+
+        links: [{"ref","text"}]. Trả ref hợp lệ hoặc None (không có link phù hợp)."""
+        catalog = "\n".join(f'{l["ref"]}: {l["text"]}' for l in links)
+        prompt = (
+            "Bạn là AI điều hướng web trong LAB được phép. Người dùng yêu cầu:\n"
+            f"\"{intent or ''}\"\n"
+            + (f"Trang hiện tại: {cur_url}\n" if cur_url else "")
+            + "Các LINK trên trang (ref: nhãn):\n" + catalog + "\n\n"
+            "Chọn ĐÚNG 1 link đưa tới vùng chức năng mà yêu cầu nhắc tới. HIỂU cả phủ định "
+            "(vd 'đừng vào X' thì TUYỆT ĐỐI không chọn X). Nếu không link nào phù hợp, hoặc "
+            'đã ở đúng trang rồi, trả ref rỗng. CHỈ trả JSON: {"ref":"eN"} hoặc {"ref":""}.')
+        try:
+            data = json.loads(self._ask_llm(prompt) or "{}")
+        except Exception:
+            data = {}
+        ref = (data or {}).get("ref")
+        valid = {l["ref"] for l in links}
+        return ref if ref in valid else None
+
+    async def _semantic_nav(self, session, intent, max_hops=3):
+        """Điều hướng TÙY ỨNG theo ý định: mỗi bước cho LLM chọn 1 link khớp rồi click.
+
+        App-agnostic, KHÔNG hardcode đường dẫn/menu. Dừng khi LLM không chọn link nào,
+        hết hop, hoặc URL không đổi. Trả outcome giống _loop, hoặc None nếu không đi đâu."""
+        results = []
+        last_url = None
+        for hop in range(1, max_hops + 1):
+            insp = await tools.inspect_page(session)
+            if not insp.get("ok"):
+                break
+            page = insp.get("data") or {}
+            links = [{"ref": e.get("ref"), "text": (e.get("name") or "").strip()}
+                     for e in page.get("elements", [])
+                     if e.get("role") == "link" and (e.get("name") or "").strip()]
+            if not links:
+                break
+            ref = self._pick_link(intent, links, page.get("url"))
+            if not ref:
+                break
+            env, shot = await self._exec(session, "click", {"ref": ref}, hop)
+            cur = await tools.get_current_url(session)
+            url = ((cur.get("data") or {}).get("url")) if cur.get("ok") else page.get("url")
+            results.append(self._mk(hop, "click", ref, intent, env, shot,
+                                    reason="AI chọn link khớp ý định (điều hướng ngữ nghĩa)"))
+            if not env.get("ok") or url == last_url:
+                break
+            last_url = url
+        if not results:
+            return None
+        return {"status": results[-1].get("status", "FAIL"), "goal": intent, "results": results}
+
     def run_auth_security(self, run_id, login_url, login_goal, nav_goal,
                           nav_url=None, set_cookies=None):
         """Hai pha trong CÙNG một phiên trình duyệt:
@@ -486,7 +539,12 @@ class FunctionalAgent:
                 if nav_url:
                     nav_outcome = await self._deterministic_nav(session, nav_url, login_url)
                 else:
-                    nav_outcome = await self._loop(session, None, nav_goal, initial_navigate=False)
+                    # Điều hướng TÙY ỨNG: AI chọn link theo ý định (ngữ nghĩa). Nếu không
+                    # đi được thì lùi về vòng lặp tự do _loop (vẫn thuần AI).
+                    nav_outcome = await self._semantic_nav(session, nav_goal)
+                    if not nav_outcome or nav_outcome.get("status") != "PASS":
+                        nav_outcome = await self._loop(session, None, nav_goal,
+                                                       initial_navigate=False)
                 cur = await tools.get_current_url(session)
                 url = (cur.get("data") or {}).get("url") if cur.get("ok") else None
                 cookies = []

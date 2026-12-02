@@ -198,3 +198,35 @@ class SecurityFinding(models.Model):
 
     def __str__(self):
         return f"[{self.severity}] {self.title}"
+
+
+class ChecklistResult(models.Model):
+    """Kết quả chấm MỘT mục checklist bảo mật sau đăng nhập (gắn với một SecurityScan).
+
+    Tách khỏi SecurityFinding: finding là phát hiện thô theo công cụ, còn đây là
+    KẾT LUẬN theo từng mục checklist (OWASP) với một trong bốn trạng thái."""
+
+    class Status(models.TextChoices):
+        DETECTED = "DETECTED", "Phát hiện"
+        NOT_DETECTED = "NOT_DETECTED", "Không phát hiện"
+        INSUFFICIENT = "INSUFFICIENT_EVIDENCE", "Thiếu bằng chứng"
+        ERROR = "EXECUTION_ERROR", "Lỗi thực thi"
+
+    scan = models.ForeignKey(SecurityScan, related_name="checklist_results",
+                             on_delete=models.CASCADE)
+    item_id = models.CharField(max_length=50, verbose_name="Mã mục")
+    item_name = models.CharField(max_length=255, verbose_name="Tên mục")
+    owasp = models.CharField(max_length=20, blank=True, verbose_name="OWASP")
+    tool = models.CharField(max_length=100, blank=True, verbose_name="Công cụ")
+    status = models.CharField(max_length=24, choices=Status.choices,
+                              default=Status.NOT_DETECTED, verbose_name="Trạng thái")
+    evidence = models.TextField(blank=True, verbose_name="Bằng chứng")
+    recommendation = models.TextField(blank=True, verbose_name="Khuyến nghị")
+    command = models.TextField(blank=True, verbose_name="Lệnh đã chạy")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["scan", "id"]
+
+    def __str__(self):
+        return f"[{self.status}] {self.item_name}"

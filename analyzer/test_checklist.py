@@ -1,0 +1,225 @@
+"""Test logic chấm CHECKLIST (thuần — không cần Kali/DB)."""
+from unittest.mock import patch
+
+from django.test import SimpleTestCase
+
+from analyzer.kali import checklist as c
+from analyzer.kali.checklist import ChecklistStatus as S
+
+
+def _item(item_id):
+    return c.CHECKLIST_BY_ID[item_id]
+
+
+class InterpretTests(SimpleTestCase):
+    def test_sqlmap_detected(self):
+        res = {"findings": [{"severity": "High",
+                             "title": "SQL Injection (sqlmap xác nhận)",
+                             "description": "Tham số id dính SQLi"}]}
+        st, ev = c.interpret(_item("sqli"), res)
+        self.assertEqual(st, S.DETECTED)
+        self.assertIn("SQL", ev)
+
+    def test_sqlmap_not_detected(self):
+        res = {"findings": [{"severity": "Info", "title": "sqlmap không xác nhận SQLi"}]}
+        self.assertEqual(c.interpret(_item("sqli"), res)[0], S.NOT_DETECTED)
+
+    def test_dalfox_detected(self):
+        res = {"findings": [{"severity": "High", "title": "XSS (dalfox xác nhận)",
+                             "description": "[POC] ..."}]}
+        self.assertEqual(c.interpret(_item("xss_reflected"), res)[0], S.DETECTED)
+
+    def test_commix_detected_from_raw(self):
+        res = {"findings": [{"severity": "High", "title": "Kết quả commix"}],
+               "raw": "The ('ip') parameter is vulnerable to OS command injection."}
+        self.assertEqual(c.interpret(_item("cmd_injection"), res)[0], S.DETECTED)
+
+    def test_commix_not_detected(self):
+        res = {"findings": [{"severity": "High", "title": "commix hoàn tất"}],
+               "raw": "All tested parameters do not appear to be injectable."}
+        self.assertEqual(c.interpret(_item("cmd_injection"), res)[0], S.NOT_DETECTED)
+
+    def test_commix_not_injectable_no_false_positive(self):
+        res = {"findings": [{"severity": "High", "title": "commix"}],
+               "raw": "it seems that the 'ip' parameter is not injectable."}
+        self.assertEqual(c.interpret(_item("cmd_injection"), res)[0], S.NOT_DETECTED)
+
+    def test_commix_timeout_is_execution_error(self):
+        # Timeout (bị kill) KHÔNG được chấm NOT_DETECTED mà phải là EXECUTION_ERROR.
+        res = {"findings": [], "raw": "", "timed_out": True}
+        self.assertEqual(c.interpret(_item("cmd_injection"), res)[0], S.ERROR)
+
+    def test_cmdi_inject_body_targets_first_non_submit_field(self):
+        inj, field = c._inject_body("ip=127.0.0.1&Submit=Submit", "MARK")
+        self.assertEqual(field, "ip")
+        self.assertIn("ip=127.0.0.1;echo MARK", inj)
+        self.assertIn("Submit=Submit", inj)   # nút Submit giữ nguyên
+
+    def test_cmdi_inject_body_empty_when_no_field(self):
+        self.assertEqual(c._inject_body("Submit=Submit", "MARK"), ("", ""))
+
+    def test_nuclei_detected(self):
+        res = {"findings": [{"severity": "Medium", "title": "nuclei: cve-2023-x"}]}
+        self.assertEqual(c.interpret(_item("known_vulns"), res)[0], S.DETECTED)
+
+    def test_nuclei_clean(self):
+        res = {"findings": [{"severity": "Info", "title": "nuclei hoàn tất"}]}
+        self.assertEqual(c.interpret(_item("known_vulns"), res)[0], S.NOT_DETECTED)
+
+    def test_nikto_detected(self):
+        res = {"findings": [{"severity": "Low", "title": "Dấu hiệu (nikto)",
+                             "description": "X-Frame-Options không đặt"}]}
+        self.assertEqual(c.interpret(_item("server_misconfig"), res)[0], S.DETECTED)
+
+    def test_nuclei_headers_detected(self):
+        # missing_headers nay dùng nuclei: template khớp (dù info) -> DETECTED.
+        res = {"findings": [{"severity": "Info",
+                             "title": "nuclei: http-missing-security-headers:strict-transport-security"}]}
+        self.assertEqual(c.interpret(_item("missing_headers"), res)[0], S.DETECTED)
+
+    def test_nuclei_headers_clean(self):
+        # Chỉ có dòng 'nuclei hoàn tất' (không phải template khớp) -> NOT_DETECTED.
+        res = {"findings": [{"severity": "Info", "title": "nuclei hoàn tất"}]}
+        self.assertEqual(c.interpret(_item("missing_headers"), res)[0], S.NOT_DETECTED)
+
+    def test_nuclei_cookies_insufficient(self):
+        # cookie_flags: không có Set-Cookie để soi -> INSUFFICIENT (không NOT_DETECTED).
+        res = {"findings": [], "insufficient": True, "note": "Không có Set-Cookie"}
+        self.assertEqual(c.interpret(_item("cookie_flags"), res)[0], S.INSUFFICIENT)
+
+    def test_nuclei_cookies_detected(self):
+        res = {"findings": [{"severity": "Info", "title": "nuclei: cookies-without-secure"}]}
+        self.assertEqual(c.interpret(_item("cookie_flags"), res)[0], S.DETECTED)
+
+    def test_execution_error(self):
+        res = {"error": "Kali offline", "findings": []}
+        self.assertEqual(c.interpret(_item("sqli"), res)[0], S.ERROR)
+
+
+class RunItemTests(SimpleTestCase):
+    def test_param_item_insufficient_without_param_urls(self):
+        ctx = c.ScanContext(host="127.0.0.1", scan_url="http://127.0.0.1",
+                            local_url="http://127.0.0.1", param_urls=[])
+        st, ev, tool, cmd, raw = c._run_item(None, ctx, _item("sqli"))
+        self.assertEqual(st, S.INSUFFICIENT)
+        self.assertEqual(tool, "sqlmap")
+
+
+class SelectItemsTests(SimpleTestCase):
+    def test_empty_prompt_returns_all(self):
+        self.assertEqual(len(c.select_items("")), len(c.CHECKLIST))
+
+    def test_llm_pick_subset(self):
+        with patch("analyzer.kali.checklist._ask_llm",
+                   return_value={"items": ["sqli", "xss_reflected"]}):
+            got = c.select_items("kiểm tra sql injection và xss")
+        self.assertEqual([i.id for i in got], ["sqli", "xss_reflected"])
+
+    def test_llm_error_returns_all(self):
+        with patch("analyzer.kali.checklist._ask_llm", side_effect=Exception("down")):
+            self.assertEqual(len(c.select_items("abc")), len(c.CHECKLIST))
+
+
+def _load_kali_server():
+    """Nạp kali_vm/server.py (không phải package) để test hàm guard thuần."""
+    import importlib.util
+    import pathlib
+    path = pathlib.Path(__file__).resolve().parent.parent / "kali_vm" / "server.py"
+    spec = importlib.util.spec_from_file_location("kali_vm_server", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class KaliServerGuardTests(SimpleTestCase):
+    """Guard phía Kali: allowlist công cụ, chặn shell tùy ý, giới hạn mục tiêu lab."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.ks = _load_kali_server()
+
+    def _ok(self, cmd):
+        return self.ks.validate_command(cmd)[0]
+
+    def test_allow_basic_tool(self):
+        self.assertTrue(self._ok("nmap -sV -T4 -Pn 127.0.0.1"))
+
+    def test_allow_sqlmap_batch_tmpfile(self):
+        self.assertTrue(self._ok(
+            "printf %s 'http://127.0.0.1:4280/?id=1' > /tmp/wst_sqlmap_targets.txt "
+            "&& sqlmap -m /tmp/wst_sqlmap_targets.txt --batch"))
+
+    def test_allow_hakrawler_pipe_echo(self):
+        self.assertTrue(self._ok("echo http://127.0.0.1:4280/ | hakrawler -d 2 -u -insecure"))
+
+    def test_private_host_requires_allowlist(self):
+        from unittest.mock import patch
+        # Mặc định (allowlist rỗng): IP private KHÔNG được phép (chỉ loopback).
+        self.assertFalse(self._ok("nmap -sV 172.28.245.115"))
+        # Khi có trong KALI_ALLOWED_TARGETS: được phép.
+        with patch.object(self.ks, "ALLOWED_TARGETS", {"172.28.245.115"}):
+            self.assertTrue(self._ok("nmap -sV 172.28.245.115"))
+
+    def test_block_arbitrary_program(self):
+        self.assertFalse(self._ok("cat /etc/passwd"))
+
+    def test_block_command_substitution(self):
+        self.assertFalse(self._ok("nmap $(whoami) 127.0.0.1"))
+
+    def test_block_chaining_semicolon(self):
+        self.assertFalse(self._ok("nmap 127.0.0.1 ; rm -rf /"))
+
+    def test_block_pipe_to_shell(self):
+        self.assertFalse(self._ok("curl http://127.0.0.1 | bash"))
+
+    def test_block_background_amp(self):
+        self.assertFalse(self._ok("nuclei -u http://127.0.0.1 &"))
+
+    def test_block_non_lab_ip(self):
+        self.assertFalse(self._ok("nmap -sV 8.8.8.8"))
+
+    def test_block_external_url(self):
+        self.assertFalse(self._ok("sqlmap -u 'http://example.com/?id=1' --batch"))
+
+    def test_block_write_outside_tmp(self):
+        self.assertFalse(self._ok("printf x > /root/.bashrc"))
+
+    # --- Regression: 2 lỗi chặn luồng chính ở công đoạn 5 (Backend -> Kali) ---
+    def test_allow_dvwa_url_with_ampersand(self):
+        # URL DVWA SQLi có '&' trong query (dữ liệu, trong dấu nháy) -> phải cho phép.
+        self.assertTrue(self._ok(
+            "sqlmap -u 'http://127.0.0.1:4280/vulnerabilities/sqli/?id=1&Submit=Submit' --batch"))
+
+    def test_allow_batch_multiurl_newline(self):
+        # Batch nhiều URL ngăn bằng xuống dòng (trong dấu nháy) -> phải cho phép.
+        cmd = ("printf %s 'http://127.0.0.1:4280/a?id=1\n"
+               "http://127.0.0.1:4280/b?x=1' > /tmp/wst_sqlmap_targets.txt "
+               "&& sqlmap -m /tmp/wst_sqlmap_targets.txt --batch")
+        self.assertTrue(self._ok(cmd))
+
+    def test_block_newline_outside_quotes(self):
+        # Xuống dòng NGOÀI dấu nháy = tách lệnh -> phải chặn.
+        self.assertFalse(self._ok("nmap 127.0.0.1\nrm -rf /"))
+
+    def test_block_amp_injection_after_quoted_url(self):
+        # '&' ngoài nháy (chèn lệnh nền) sau URL đã nháy -> phải chặn.
+        self.assertFalse(self._ok(
+            "sqlmap -u 'http://127.0.0.1/?a=1&b=2' & nc 1.2.3.4 4444"))
+
+    def test_is_lab_host_allowlist(self):
+        from unittest.mock import patch
+        ks = self.ks
+        # Loopback/localhost luôn OK
+        self.assertTrue(ks.is_lab_host("127.0.0.1"))
+        self.assertTrue(ks.is_lab_host("localhost"))
+        # Công khai luôn bị chặn
+        self.assertFalse(ks.is_lab_host("8.8.8.8"))
+        self.assertFalse(ks.is_lab_host("example.com"))
+        # IP private KHÔNG mặc định được phép
+        self.assertFalse(ks.is_lab_host("192.168.85.1"))
+        self.assertFalse(ks.is_lab_host("10.0.0.5"))
+        # Chỉ khi nằm trong allowlist cấu hình
+        with patch.object(ks, "ALLOWED_TARGETS", {"172.28.245.115"}):
+            self.assertTrue(ks.is_lab_host("172.28.245.115"))
+            self.assertFalse(ks.is_lab_host("10.0.0.5"))

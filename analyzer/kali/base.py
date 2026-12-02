@@ -35,7 +35,8 @@ def run_tool(client, tool, cmd, timeout, parse):
     stdout = res.get("stdout", "") or ""
     findings = parse(stdout) or []
     return {"ok": res.get("success", False), "tool": tool, "command": cmd,
-            "findings": findings, "raw": stdout[:4000]}
+            "findings": findings, "raw": stdout[:4000],
+            "timed_out": bool(res.get("timed_out"))}
 
 
 def extract_urls(stdout, host=None):

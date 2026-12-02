@@ -161,13 +161,17 @@ def generate_security_report(request, target_id=None):
     return render(request, 'analyzer/report_template.html', context)
 
 def _to_kali_url(url):
-    """Đổi host loopback (agent đăng nhập qua 127.0.0.1) sang host mà Kali vào được
-    (settings.KALI_LAB_HOST, qua socat forward). Giữ nguyên nếu đã là host khác."""
+    """Đổi host loopback (agent đăng nhập qua 127.0.0.1) sang host mà Kali vào được.
+
+    Ưu tiên KALI_LAB_MAP theo CỔNG (khi DVWA/Juice ở địa chỉ khác nhau từ Kali),
+    rồi fallback KALI_LAB_HOST. Giữ nguyên port và nếu host đã khác loopback."""
     from urllib.parse import urlsplit, urlunsplit
     sp = urlsplit(url)
     if (sp.hostname or '').lower() in ('127.0.0.1', 'localhost', '::1'):
-        port = f":{sp.port}" if sp.port else ''
-        return urlunsplit((sp.scheme, f"{settings.KALI_LAB_HOST}{port}", sp.path, sp.query, ''))
+        port = sp.port
+        host = (settings.KALI_LAB_MAP.get(str(port)) if port else None) or settings.KALI_LAB_HOST
+        portseg = f":{port}" if port else ''
+        return urlunsplit((sp.scheme, f"{host}{portseg}", sp.path, sp.query, ''))
     return url
 
 
@@ -194,6 +198,91 @@ def _kali_blocks_to_findings(blocks):
                 'recommendation': rec,
             })
     return findings
+
+
+def _checklist_to_findings(items):
+    """Chỉ mục DETECTED mới thành finding ở phần 'Phát hiện & khuyến nghị' (không bịa)."""
+    findings = []
+    for it in items:
+        if it.get('status') != 'DETECTED':
+            continue
+        findings.append({
+            'cve': f"CHK-{str(it.get('tool', '')).upper()}",
+            'severity': it.get('severity') or 'Medium',
+            'description': f"{it.get('name', '')}: "
+                           f"{str(it.get('evidence', ''))[:300]}".strip(),
+            'recommendation': it.get('recommendation', ''),
+        })
+    return findings
+
+
+def _checklist_summary_text(login_txt, scan_url, checklist):
+    """Dòng tóm tắt đếm 4 trạng thái cho phần 'Đánh giá tổng quan'."""
+    s = checklist.get('summary', {})
+    return (login_txt + "\n✅ Đã chạy CHECKLIST qua Kali trên trang sau đăng nhập: " + scan_url
+            + f"\n- Tổng {s.get('total', 0)} mục · "
+            f"DETECTED {s.get('DETECTED', 0)} · NOT_DETECTED {s.get('NOT_DETECTED', 0)} · "
+            f"INSUFFICIENT {s.get('INSUFFICIENT_EVIDENCE', 0)} · "
+            f"ERROR {s.get('EXECUTION_ERROR', 0)}.")
+
+
+_SEV_RANK = {'Critical': 4, 'High': 3, 'Medium': 2, 'Low': 1}
+
+
+def _checklist_report(checklist):
+    """Tổng hợp BÁO CÁO từ kết quả checklist ĐÃ CÓ (không chạy lại tool, không bịa).
+
+    Trả cấu trúc cho template: mức rủi ro tổng thể (suy từ severity các mục DETECTED),
+    thống kê 4 trạng thái, nhóm mục theo trạng thái, và câu đánh giá tổng quan."""
+    items = checklist.get('items', []) or []
+    counts = checklist.get('summary', {}) or {}
+    by = {'DETECTED': [], 'NOT_DETECTED': [], 'INSUFFICIENT_EVIDENCE': [], 'EXECUTION_ERROR': []}
+    for it in items:
+        by.get(it.get('status'), by['NOT_DETECTED']).append(it)
+
+    detected = by['DETECTED']
+    maxrank = max((_SEV_RANK.get(it.get('severity') or 'Low', 1) for it in detected), default=0)
+    level, label = ('none', 'Chưa phát hiện rủi ro')
+    if maxrank >= 3:
+        level, label = ('high', 'CAO')
+    elif maxrank == 2:
+        level, label = ('medium', 'TRUNG BÌNH')
+    elif maxrank == 1:
+        level, label = ('low', 'THẤP')
+
+    # Chỉ số THỰC TẾ cho "Thống kê kết quả kiểm thử" (không hardcode/suy diễn):
+    #  - tested: tổng mục đã chạy; detected: số mục DETECTED;
+    #  - evidence: số mẩu bằng chứng thu được (mục có evidence & đã thực thi, bỏ INSUFFICIENT);
+    #  - severity: đếm mức nghiêm trọng của các mục DETECTED (chỉ khi có dữ liệu).
+    evidence_count = sum(1 for it in items
+                         if it.get('evidence') and it.get('status') != 'INSUFFICIENT_EVIDENCE')
+    sev_counts = {}
+    for it in detected:
+        sev = it.get('severity') or 'Medium'
+        sev_counts[sev] = sev_counts.get(sev, 0) + 1
+    severity = [{'label': s, 'count': sev_counts[s]}
+                for s in ('Critical', 'High', 'Medium', 'Low') if sev_counts.get(s)]
+
+    nd = len(detected)
+    total = counts.get('total', len(items))
+    metrics = {'tested': total, 'detected': nd,
+               'evidence': evidence_count, 'severity': severity}
+    if nd:
+        sev_label = {'high': 'nghiêm trọng (High+)', 'medium': 'trung bình',
+                     'low': 'thấp'}.get(level, '')
+        overview = (f"Đã kiểm {total} mục checklist; xác nhận {nd} vấn đề bảo mật "
+                    f"(mức cao nhất: {sev_label}). Mức rủi ro tổng thể: {label}.")
+    else:
+        overview = (f"Đã kiểm {total} mục checklist; chưa xác nhận vấn đề nào có đủ bằng chứng. "
+                    "Lưu ý các mục INSUFFICIENT_EVIDENCE/EXECUTION_ERROR là CHƯA kết luận "
+                    "được, không phải đã an toàn.")
+
+    return {
+        'risk_level': level, 'risk_label': label, 'overview': overview,
+        'counts': counts, 'total': total, 'metrics': metrics,
+        'detected': detected, 'insufficient': by['INSUFFICIENT_EVIDENCE'],
+        'errors': by['EXECUTION_ERROR'], 'not_detected': by['NOT_DETECTED'],
+    }
 
 
 def _auth_agent_scan(login_url, login_goal, sec_prompt):
@@ -236,33 +325,43 @@ def _auth_agent_scan(login_url, login_goal, sec_prompt):
                                 + report.get('ai_summary', ''))
         return report
 
-    blocks = []
-    for name, kw in (('sqlmap', {'cookie': cookie, 'crawl': False}),
-                     ('dalfox', {'cookie': cookie})):
-        try:
-            blocks.append((name, reg.call(name, url=scan_url, **kw)))
-        except Exception as exc:  # noqa: BLE001
-            blocks.append((name, {'ok': False, 'findings': [], 'error': str(exc)}))
+    # Kali online -> chấm CHECKLIST 7 mục (tái dùng sqlmap/dalfox + nuclei/nikto/commix/
+    # engine; mỗi mục 1 tool cố định nên KHÔNG chạy trùng). AI chọn mục từ prompt; mục
+    # thiếu đầu vào/bằng chứng -> INSUFFICIENT_EVIDENCE (không bịa NOT_DETECTED).
+    from analyzer.kali.checklist import build_context, select_items, run_checklist
+    context = build_context(scan_url, url=scan_url, cookie=cookie,
+                            local_url=url, client=reg.client,
+                            login_url=_to_kali_url(login_url))
+    # Nếu trang sau điều hướng đã có tham số (?param) thì dùng luôn làm bề mặt tấn công
+    # -> cho phép nhập prompt MÔ TẢ mà không cần dán URL cụ thể.
+    if urlsplit(scan_url).query and scan_url not in context.param_urls:
+        context.param_urls.insert(0, scan_url)
+    items = select_items(sec_prompt)
+    checklist = run_checklist(context, items, client=reg.client)
 
-    findings = _kali_blocks_to_findings(blocks)
-    if not findings:
-        findings = [{'cve': 'KALI-CLEAN', 'severity': 'Low',
-                     'description': 'Đã chạy sqlmap + dalfox qua Kali trên trang sau đăng nhập, '
-                                    'chưa xác nhận SQLi/XSS. Có thể trang chưa đúng vị trí có tham số, '
-                                    'hoặc chưa ở mức bảo mật dễ khai thác.',
-                     'recommendation': 'Nhập đúng URL trang có tham số vào ô prompt; với DVWA đặt Security=low.'}]
-    def _tool_state(r):
-        if r.get('error'):
-            return f"lỗi ({str(r.get('error'))[:60]})"
-        if r.get('ok'):
-            return "OK (có xác nhận)"
-        if r.get('findings'):
-            return "đã chạy, không xác nhận lỗ hổng"
-        return "đã chạy"
-    tool_line = " ; ".join(f"{n}: {_tool_state(r)}" for n, r in blocks)
-    ai_summary = (login_txt + "\n✅ Đã chạy CÔNG CỤ KALI trên trang sau đăng nhập: "
-                  + scan_url + "\n- " + tool_line)
-    return {'ai_summary': ai_summary, 'findings': findings}
+    findings = _checklist_to_findings(checklist['items'])
+    ai_summary = _checklist_summary_text(login_txt, scan_url, checklist)
+    out = {'ai_summary': ai_summary, 'findings': findings,
+           'checklist': checklist['items'], 'summary': checklist['summary'],
+           'report': _checklist_report(checklist),
+           'selected_items': [it.id for it in items]}
+
+    # Lưu DB: SecurityScan + ChecklistResult (gắn vào 1 project mặc định của Dashboard).
+    # Lỗi lưu KHÔNG được chặn hiển thị kết quả cho người dùng.
+    try:
+        from django.urls import reverse
+        from analyzer.models import TestProject
+        from analyzer.kali.persist import save_checklist_result
+        project, _ = TestProject.objects.get_or_create(
+            name='Dashboard — Kiểm thử bảo mật sau đăng nhập',
+            defaults={'description': 'Các phiên checklist chạy từ form Dashboard '
+                                     '(tab Trinh sát & Bảo mật).'})
+        scan = save_checklist_result(project, host, 'auth', checklist, url=scan_url)
+        out['scan_id'] = scan.pk
+        out['scan_detail_url'] = reverse('scan_detail', args=[scan.pk])
+    except Exception as exc:  # noqa: BLE001
+        out['save_error'] = str(exc)
+    return out
 
 
 def _run_agent(target_url, goal):
@@ -464,7 +563,7 @@ def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, m
     from analyzer.agent_runner import FunctionalAgent, cookies_to_header
     lu = urlsplit(login_url)
     host = lu.hostname or '127.0.0.1'
-    # Trang cần quét nằm trên host Kali (vd 192.168.56.1), nhưng agent phải MỞ nó
+    # Trang cần quét nằm trên host Kali (KALI_LAB_HOST), nhưng agent phải MỞ nó
     # trên host ĐĂNG NHẬP (vd 127.0.0.1) để dùng đúng phiên -> ánh xạ path sang host login.
     nav_url = None
     if url:
@@ -479,7 +578,7 @@ def _run_auth_pentest(project, login_url, login_goal, sec_prompt, target, url, m
         nav_url=nav_url, set_cookies=set_cookies)
     scan_url = url or auth_url                       # ưu tiên URL chỉ định, nếu không dùng trang sau điều hướng
     # Lọc cookie theo HOST ĐĂNG NHẬP (nơi cookie được tạo), không theo host quét:
-    # trong lab agent đăng nhập qua 127.0.0.1 còn Kali quét qua 192.168.56.1.
+    # trong lab agent đăng nhập qua 127.0.0.1 còn Kali quét qua KALI_LAB_HOST.
     cookie = cookies_to_header(cookies, url=login_url)
     payload = _run_and_save(project, target, scan_url, cookie, mode)
     # Khi đi thẳng tới trang gated mà KHÔNG bị đẩy về login -> chứng minh đã xác thực,
@@ -510,6 +609,8 @@ def project_pentest(request, project_id):
     url = (request.POST.get('url') or '').strip() or None
     cookie = (request.POST.get('cookie') or '').strip()
     login_url = (request.POST.get('login_url') or '').strip()
+    mode = request.POST.get('mode')
+    sec_prompt = (request.POST.get('sec_prompt') or '').strip()
     if not target:
         return JsonResponse({'ok': False, 'error': 'Thiếu mục tiêu kiểm thử.'}, status=400)
     try:
@@ -517,12 +618,11 @@ def project_pentest(request, project_id):
             if request.POST.get('confirm_authorized') != 'on':
                 return JsonResponse({'ok': False,
                     'error': 'Phải xác nhận được phép kiểm thử trước khi đăng nhập & quét.'}, status=400)
+            login_goal = (request.POST.get('login_goal') or '').strip()
+            sec_cookie = (request.POST.get('sec_cookie') or 'security=low').strip()
             return JsonResponse(_run_auth_pentest(
-                project, login_url, (request.POST.get('login_goal') or '').strip(),
-                (request.POST.get('sec_prompt') or '').strip(),
-                target, url, request.POST.get('mode'),
-                sec_cookie=(request.POST.get('sec_cookie') or 'security=low').strip()))
-        return JsonResponse(_run_and_save(project, target, url, cookie, request.POST.get('mode')))
+                project, login_url, login_goal, sec_prompt, target, url, mode, sec_cookie=sec_cookie))
+        return JsonResponse(_run_and_save(project, target, url, cookie, mode))
     except Exception as exc:  # noqa: BLE001
         return JsonResponse({'ok': False, 'error': f'Lỗi khi chạy: {exc}'}, status=500)
 

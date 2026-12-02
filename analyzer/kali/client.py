@@ -27,14 +27,30 @@ def resolve_url():
     return os.environ.get("KALI_URL", DEFAULT_URL)
 
 
+def resolve_token():
+    """Token xác thực tới Kali: ưu tiên settings.KALI_API_TOKEN rồi biến môi trường."""
+    try:
+        from django.conf import settings
+        tok = getattr(settings, "KALI_API_TOKEN", None)
+        if tok:
+            return tok
+    except Exception:
+        pass
+    return os.environ.get("KALI_API_TOKEN", "")
+
+
 # Giữ tên cũ cho tương thích (một số chỗ import KALI_URL).
 KALI_URL = resolve_url()
 
 
 class KaliClient:
-    def __init__(self, base_url=None, timeout=300):
+    def __init__(self, base_url=None, timeout=300, token=None):
         self.base_url = (base_url or resolve_url()).rstrip("/")
         self.timeout = timeout
+        self.token = token if token is not None else resolve_token()
+
+    def _headers(self):
+        return {"X-Auth-Token": self.token} if self.token else {}
 
     def health(self):
         try:
@@ -45,10 +61,16 @@ class KaliClient:
             return {"error": str(e)}
 
     def run(self, command, timeout=None):
-        """Chạy một lệnh trên Kali qua /api/command. Trả dict chuẩn của server."""
+        """Chạy một lệnh trên Kali qua /api/command (kèm token). Trả dict chuẩn.
+
+        Truyền 'timeout' XUỐNG server để server dành đúng ngần đó cho tiến trình
+        (trước đây server dùng DEFAULT_TIMEOUT=300 nên tool bị cắt ở 300s). HTTP đợi
+        thêm +30s để nhận kết quả server tự xử lý timeout (có stdout một phần)."""
+        t = int(timeout or self.timeout)
         try:
             r = requests.post(f"{self.base_url}/api/command",
-                              json={"command": command}, timeout=timeout or self.timeout)
+                              json={"command": command, "timeout": t},
+                              headers=self._headers(), timeout=t + 30)
             r.raise_for_status()
             data = r.json()
             data.setdefault("command", command)

@@ -115,9 +115,75 @@
   {% if sec_report %}
   <section>
     <h2><i class="bi bi-file-earmark-medical" style="color:var(--bad)"></i> Báo cáo đánh giá bảo mật</h2>
+    {% if sec_report.report %}{% with rp=sec_report.report %}
+    {# 1) Đánh giá tổng quan + mức rủi ro #}
+    <h3 style="margin-top:0"><i class="bi bi-robot" style="color:var(--brand)"></i> Đánh giá tổng quan</h3>
+    <div class="risk-banner risk-{{ rp.risk_level }}">
+      <span class="risk-tag">Mức rủi ro tổng thể: {{ rp.risk_label }}</span>
+      <span>{{ rp.overview }}</span>
+    </div>
+    <div class="text" style="background:rgba(10,17,32,.6);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;margin-top:.5rem">{{ sec_report.ai_summary }}</div>
+
+    {# 2) Thống kê kết quả kiểm thử (thẻ ngang) #}
+    <h3><i class="bi bi-bar-chart-line" style="color:var(--brand)"></i> Thống kê kết quả kiểm thử</h3>
+    {% with m=rp.metrics %}
+    <div class="metric-row">
+      <div class="metric-card"><div class="metric-num">{{ m.tested }}</div><div class="metric-label">Mục đã kiểm thử</div></div>
+      <div class="metric-card"><div class="metric-num" style="color:var(--bad)">{{ m.detected }}</div><div class="metric-label">Lỗ hổng phát hiện</div></div>
+      <div class="metric-card"><div class="metric-num" style="color:var(--brand)">{{ m.evidence }}</div><div class="metric-label">Bằng chứng thu thập</div></div>
+      {% if m.severity %}
+      <div class="metric-card metric-sev">
+        <div class="metric-label" style="margin-bottom:.3rem">Mức độ nghiêm trọng</div>
+        <div>{% for s in m.severity %}<span class="sev sev-{{ s.label }}">{{ s.label }}: {{ s.count }}</span> {% endfor %}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endwith %}
+
+    {# 3) Checklist chi tiết (4 trạng thái) #}
+    <h3><i class="bi bi-list-check" style="color:var(--brand)"></i> Checklist chi tiết</h3>
+    <table class="chk-table">
+      <tr><th>Mục kiểm tra</th><th>Công cụ</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      {% for it in sec_report.checklist %}
+      <tr>
+        <td><strong>{{ it.name }}</strong></td>
+        <td><code>{{ it.tool }}</code></td>
+        <td><span class="chk chk-{{ it.status }}">{{ it.status }}</span></td>
+        <td><div style="max-width:460px">{{ it.evidence|truncatechars:300 }}</div></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if sec_report.scan_detail_url %}<p style="margin:.2rem 0 .6rem"><a href="{{ sec_report.scan_detail_url }}"><i class="bi bi-database-check"></i> Đã lưu DB — xem chi tiết scan #{{ sec_report.scan_id }}</a></p>{% endif %}
+    {% if sec_report.save_error %}<p class="muted"><i class="bi bi-exclamation-circle"></i> Không lưu được DB: {{ sec_report.save_error }}</p>{% endif %}
+
+    {# 4) Phát hiện & khuyến nghị khắc phục #}
+    <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)"></i> Phát hiện &amp; khuyến nghị khắc phục ({{ rp.detected|length }})</h3>
+    {% for it in rp.detected %}
+    <article style="border-left:4px solid var(--bad)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem">
+        <span><strong>{{ it.name }}</strong> · <code>{{ it.tool }}</code></span>
+        <span class="sev sev-{{ it.severity|default:'Medium' }}">{{ it.severity|default:'Medium' }}</span>
+      </div>
+      <p style="margin:.2rem 0"><strong>Bằng chứng:</strong> {{ it.evidence }}</p>
+      <p style="margin:.2rem 0;color:var(--ok)"><i class="bi bi-wrench-adjustable"></i> <strong>Khắc phục:</strong> {{ it.recommendation }}</p>
+    </article>
+    {% empty %}<p class="muted">Không có mục nào DETECTED trong lần quét này.</p>{% endfor %}
+
+    {% if rp.insufficient or rp.errors %}
+    <div class="note note-info" style="margin-top:.6rem">
+      <i class="bi bi-info-circle"></i> <strong>Chưa đủ cơ sở kết luận</strong> (không phải "an toàn"):
+      {% for it in rp.insufficient %}<span class="chk chk-INSUFFICIENT_EVIDENCE">{{ it.name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}
+      {% if rp.insufficient and rp.errors %} · {% endif %}
+      {% for it in rp.errors %}<span class="chk chk-EXECUTION_ERROR">{{ it.name }} (lỗi)</span>{% if not forloop.last %}, {% endif %}{% endfor %}
+      — nên nhập đúng URL trang chức năng hoặc chạy lại để có bằng chứng.
+    </div>
+    {% endif %}
+    {% endwith %}
+    {% else %}
+    {# Fallback: Kali offline -> quét benign nội bộ (không có checklist) #}
     <h3 style="margin-top:0"><i class="bi bi-robot" style="color:var(--brand)"></i> Đánh giá tổng quan</h3>
     <div class="text" style="background:rgba(10,17,32,.6);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">{{ sec_report.ai_summary }}</div>
-    <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)"></i> Phát hiện & khuyến nghị (CVE RAG)</h3>
+    <h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)"></i> Phát hiện &amp; khuyến nghị</h3>
     {% for f in sec_report.findings %}
     <article style="border-left:4px solid var(--warn)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem">
@@ -128,6 +194,7 @@
       <p style="margin:.2rem 0;color:var(--ok)"><i class="bi bi-wrench-adjustable"></i> <strong>Khuyến nghị:</strong> {{ f.recommendation }}</p>
     </article>
     {% empty %}<p class="muted">Không có phát hiện.</p>{% endfor %}
+    {% endif %}
   </section>
   {% endif %}
 </div>
@@ -141,6 +208,30 @@
 .note-bad{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.35);border-left:3px solid var(--bad)}
 .dash-tabs a{cursor:pointer}
 form p{margin:.2rem 0 .6rem}
+.chk-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.2rem 0 .6rem}
+.chk-table th,.chk-table td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}
+.chk-table th{background:rgba(10,17,32,.6)}
+.chk{font-weight:700;white-space:nowrap}
+.chk-DETECTED{color:#ef4444}
+.chk-NOT_DETECTED{color:#34d399}
+.chk-INSUFFICIENT_EVIDENCE{color:#fbbf24}
+.chk-EXECUTION_ERROR{color:#94a3b8}
+.sumbar{font-size:.88rem}
+.risk-banner{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.6rem .9rem;border-radius:10px;border:1px solid var(--line);font-size:.92rem}
+.risk-banner .risk-tag{font-weight:800;padding:.15rem .6rem;border-radius:7px;white-space:nowrap}
+.risk-high{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.4)}
+.risk-high .risk-tag{background:#ef4444;color:#fff}
+.risk-medium{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
+.risk-medium .risk-tag{background:#fbbf24;color:#111}
+.risk-low{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.4)}
+.risk-low .risk-tag{background:#34d399;color:#111}
+.risk-none{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.4)}
+.risk-none .risk-tag{background:#94a3b8;color:#111}
+.metric-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.3rem 0 .7rem}
+.metric-card{flex:1 1 150px;min-width:140px;background:rgba(10,17,32,.6);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;text-align:center}
+.metric-card.metric-sev{text-align:left;flex:2 1 220px}
+.metric-num{font-size:1.7rem;font-weight:800;line-height:1.1}
+.metric-label{font-size:.8rem;color:var(--muted,#94a3b8)}
 </style>
 <script>
 (function(){
