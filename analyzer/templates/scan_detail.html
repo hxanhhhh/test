@@ -12,7 +12,7 @@
     <tr><th>Mục kiểm tra</th><th>Công cụ</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
     {% for r in scan.checklist_results.all %}
     <tr>
-      <td><strong>{{ r.item_name }}</strong></td>
+      <td><strong>{% include "analyzer/checklist_item_name.html" with item_id=r.item_id item_name=r.item_name only %}</strong></td>
       <td>{% if r.tool == "commix+curl-probe (Kali)" %}commix{% else %}{{ r.tool }}{% endif %}</td>
       <td><span class="chk-{{ r.status }}">{{ r.get_status_display }}</span></td>
       <td><div style="max-width:460px">{{ r.evidence|truncatechars:300 }}{% if r.recommendation %}<br><small class="muted">Khắc phục: {{ r.recommendation }}</small>{% endif %}</div></td>
