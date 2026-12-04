@@ -147,7 +147,7 @@
       {% for it in sec_report.checklist %}
       <tr>
         <td><strong>{{ it.name }}</strong></td>
-        <td><code>{{ it.tool }}</code></td>
+        <td><code>{% if it.tool == "commix+curl-probe (Kali)" %}commix{% else %}{{ it.tool }}{% endif %}</code></td>
         <td><span class="chk chk-{{ it.status }}">{{ it.status }}</span></td>
         <td><div style="max-width:460px">{{ it.evidence|truncatechars:300 }}</div></td>
       </tr>
@@ -161,7 +161,7 @@
     {% for it in rp.detected %}
     <article style="border-left:4px solid var(--bad)">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem">
-        <span><strong>{{ it.name }}</strong> · <code>{{ it.tool }}</code></span>
+        <span><strong>{{ it.name }}</strong> · <code>{% if it.tool == "commix+curl-probe (Kali)" %}commix{% else %}{{ it.tool }}{% endif %}</code></span>
         <span class="sev sev-{{ it.severity|default:'Medium' }}">{{ it.severity|default:'Medium' }}</span>
       </div>
       <p style="margin:.2rem 0"><strong>Bằng chứng:</strong> {{ it.evidence }}</p>
